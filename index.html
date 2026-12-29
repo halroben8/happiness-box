@@ -8,29 +8,26 @@
     <title>Happiness Box</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
       :root {
-        --bg: #faf4e8;
-        --card: #fffdf6;
-        --card-soft: #fdf8ec;
-        --ink: #4b4136;
-        --muted: #8a7a64;
-        --line: #e9ddc6;
-        --b1: #dcebcf;
-        --b2: #d2e7f3;
-        --b3: #f9e2bd;
-        --b4: #f3d2d8;
-        --b1-deep: #5d7d43;
-        --b2-deep: #3f6d8c;
-        --b3-deep: #9c6a24;
-        --b4-deep: #9c5563;
-        --btn: #b96f45;
-        --btn-dark: #a25e38;
-        --good: #7ba05b;
-        --drag: #d29a4b;
-        --radius: 20px;
+        --bg: #f0e7d0;
+        --surface: #faf5ea;
+        --surface-alt: #eadfc4;
+        --ink: #38302a;
+        --dim: #7a6f5f;
+        --border: #d8c8a6;
+        --sage: #4f7460;
+        --sage-bg: #d5e3c8;
+        --rust: #a05f2e;
+        --rust-bg: #f0d9b8;
+        --b1: #d9e8cb;
+        --b2: #d3e2ea;
+        --b3: #f2dcba;
+        --b4: #ecd7cf;
+        --radius: 18px;
+        color-scheme: light;
       }
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
@@ -39,443 +36,526 @@
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
-        font-size: 17px;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 16px;
         line-height: 1.45;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       button, select, input, summary { font-family: inherit; }
-      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
-      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 18px 40px; }
+      button, select, input:not([type="checkbox"]) { min-height: 32px; }
+      .serif { font-family: "Newsreader", Georgia, "Times New Roman", serif; }
+      .wrap { max-width: 1024px; margin: 0 auto; padding: 0 12px 40px; }
+      @media (min-width: 640px) { .wrap { padding: 0 16px 40px; } }
 
       h1 {
         text-align: center;
-        font-size: 2.3rem;
-        font-weight: 800;
-        margin: 6px 0 4px;
-        letter-spacing: 0.2px;
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 600;
+        font-size: 24px;
+        margin: 0;
+        padding-top: 16px;
       }
-      .tagline { text-align: center; color: var(--muted); margin: 0 0 14px; font-size: 1rem; }
+      @media (min-width: 640px) { h1 { font-size: 36px; padding-top: 24px; } }
 
-      .steps-strip {
-        display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
-        background: var(--card); border: 1.5px solid var(--line); border-radius: 999px;
-        padding: 10px 18px; margin: 0 auto 16px; max-width: 640px;
-        font-weight: 700; font-size: 1rem; text-align: center;
+      /* ---------- Check-in picker ---------- */
+      .picker-wrap { margin-top: 20px; }
+      .picker-row { display: flex; align-items: center; gap: 8px; }
+      .picker-row label { font-size: 14px; font-weight: 500; }
+      .picker-row select {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+        padding: 6px 8px; font-size: 14px; color: var(--ink);
       }
-      .steps-strip span { white-space: nowrap; }
-      .steps-strip b { color: var(--btn); }
-
-      .frame-line { text-align: center; max-width: 620px; margin: 0 auto 18px; color: var(--ink); }
-      .frame-line .jan { display: block; margin-top: 4px; font-weight: 800; color: var(--b3-deep); }
-
-      .top-row {
-        display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between;
-        margin-bottom: 14px;
-      }
-      .name-field { flex: 1 1 240px; }
-      .name-field label, .month-field label {
-        display: block; font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; color: var(--muted);
-      }
-      .name-field input, .month-field select {
-        width: 100%; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 14px;
-        background: var(--card); color: var(--ink); font-size: 1rem;
-      }
-      .month-field { flex: 0 1 220px; }
-
-      .last-month {
-        background: var(--card-soft); border: 1.5px solid var(--line); border-radius: 14px;
-        padding: 10px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px 14px;
-        align-items: center; justify-content: space-between;
-      }
-      .last-month p { margin: 0; }
-      .link-btn {
-        background: none; border: none; color: var(--btn-dark); font-weight: 800; cursor: pointer;
-        text-decoration: underline; font-size: 1rem; padding: 6px 8px;
-      }
-
-      .readonly-banner {
-        background: #f3e8cf; border: 1.5px solid var(--line); border-radius: 14px;
-        padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px;
-        align-items: center; justify-content: space-between;
-      }
-      .readonly-banner p { margin: 0; font-weight: 700; }
+      .looking-back { font-size: 14px; color: var(--dim); margin: 8px 0 0; }
 
       /* ---------- The square ---------- */
-      .board {
+      .square {
+        margin-top: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
         display: grid;
-        grid-template-columns: 40px 1fr 1fr;
+        grid-template-columns: 21px minmax(0, 1fr) minmax(0, 1fr);
         grid-template-rows: auto 1fr 1fr;
-        gap: 6px;
-        max-width: 720px;
-        margin: 0 auto;
       }
-      .corner { }
-      .colhead {
-        text-align: center; font-weight: 800; font-size: 1.12rem; padding: 2px 0 4px;
-      }
-      .rowhead {
+      @media (min-width: 640px) { .square { margin-top: 16px; } }
+      @media (min-width: 768px) { .square { grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr); } }
+      .corner { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+      .axis-top {
+        text-align: center; font-size: 10px; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.18em; color: var(--dim); padding: 8px 4px;
+        border-bottom: 1px solid var(--border);
         display: flex; align-items: center; justify-content: center;
       }
-      .rowhead span {
+      .axis-top.bl { border-left: 1px solid var(--border); }
+      .axis-left {
+        border-right: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .axis-left.bb { border-bottom: 1px solid var(--border); }
+      .axis-left span {
         writing-mode: vertical-rl; transform: rotate(180deg);
-        font-weight: 800; font-size: 1.05rem; white-space: nowrap; text-align: center;
+        font-size: 10px; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.18em; color: var(--dim); white-space: nowrap;
       }
-      .box {
-        border-radius: var(--radius);
-        padding: 12px 12px 10px;
-        min-height: 168px;
-        display: flex; flex-direction: column; gap: 7px;
-        border: 1.5px solid rgba(75, 65, 54, 0.08);
+      @media (min-width: 768px) {
+        .axis-top, .axis-left span { font-size: 12px; }
       }
-      .box.b1 { background: var(--b1); }
-      .box.b2 { background: var(--b2); }
-      .box.b3 { background: var(--b3); }
-      .box.b4 { background: var(--b4); }
-      .box-head { display: flex; align-items: baseline; gap: 8px; }
-      .box-num {
-        font-weight: 800; font-size: 0.82rem; background: rgba(255,255,255,0.65);
-        border-radius: 999px; padding: 2px 10px; white-space: nowrap;
-      }
-      .box-name { font-weight: 800; font-size: 0.98rem; }
-      .b1 .box-name { color: var(--b1-deep); }
-      .b2 .box-name { color: var(--b2-deep); }
-      .b3 .box-name { color: var(--b3-deep); }
-      .b4 .box-name { color: var(--b4-deep); }
-      .box-empty { color: rgba(75,65,54,0.5); font-style: italic; font-size: 0.95rem; padding: 2px 2px 0; }
+      .quad { padding: 10px; display: flex; flex-direction: column; min-width: 0; }
+      @media (min-width: 640px) { .quad { padding: 16px; } }
+      @media (min-width: 768px) { .quad { padding: 20px; } }
+      .quad.q1 { background: var(--b1); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+      .quad.q2 { background: var(--b2); border-bottom: 1px solid var(--border); }
+      .quad.q3 { background: var(--b3); border-right: 1px solid var(--border); }
+      .quad.q4 { background: var(--b4); }
 
-      .chip {
-        background: rgba(255, 253, 246, 0.92);
-        border-radius: 14px;
-        padding: 5px 6px 5px 12px;
-        display: flex; align-items: center; gap: 2px;
-        box-shadow: 0 1px 2px rgba(75,65,54,0.08);
+      .q-head { display: flex; align-items: baseline; gap: 8px; }
+      .q-num {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 600; font-size: 24px; line-height: 1;
       }
-      .chip .chip-text { flex: 1 1 auto; font-weight: 600; overflow-wrap: anywhere; }
-      .chip-btn {
-        flex: 0 0 auto; width: 30px; height: 30px; margin: 3px;
-        border: none; border-radius: 10px; background: rgba(75,65,54,0.07);
-        color: var(--ink); cursor: pointer; font-size: 0.95rem; line-height: 1;
+      @media (min-width: 768px) { .q-num { font-size: 36px; } }
+      .tone-sage { color: var(--sage); }
+      .tone-rust { color: var(--rust); }
+      .q-mobile-label {
+        font-size: 11px; font-weight: 500; text-transform: uppercase;
+        letter-spacing: 0.08em; color: var(--dim);
+      }
+      .q-question { display: none; }
+      .q-plain { display: none; }
+      @media (min-width: 768px) {
+        .q-mobile-label { display: none; }
+        .q-question {
+          display: inline;
+          font-family: "Newsreader", Georgia, "Times New Roman", serif;
+          font-weight: 500; font-size: 18px;
+        }
+        .q-plain { display: block; font-size: 14px; color: var(--dim); margin: 6px 0 0; }
+      }
+
+      .entries { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; }
+      .box-empty { font-style: italic; font-size: 14px; color: var(--dim); margin: 10px 0 0; flex: 1 1 auto; }
+
+      .entry-main { display: flex; align-items: flex-start; gap: 6px; }
+      .entry-text { flex: 1 1 auto; min-width: 0; font-size: 14px; overflow-wrap: anywhere; padding-top: 5px; }
+      @media (min-width: 768px) { .entry-text { font-size: 16px; } }
+      .dots-btn {
+        flex: 0 0 auto; width: 32px; height: 32px; padding: 0;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+        color: var(--ink); cursor: pointer; font-size: 16px; line-height: 1;
         display: inline-flex; align-items: center; justify-content: center;
       }
-      .chip-btn:hover { background: rgba(75,65,54,0.15); }
-      .chip-editor {
-        background: rgba(255, 253, 246, 0.97); border-radius: 14px; padding: 10px;
-        display: flex; flex-direction: column; gap: 8px;
-        box-shadow: 0 1px 3px rgba(75,65,54,0.12);
+      .entry-since { display: none; }
+      @media (min-width: 640px) {
+        .entry-since { display: block; font-size: 12px; color: var(--dim); margin: 2px 0 0; }
       }
-      .chip-editor input[type="text"], .chip-editor select {
-        width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px;
-        background: #fff; color: var(--ink); font-size: 1rem;
+      .entry-actions {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px;
       }
-      .chip-editor .ed-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-      .chip-editor label { font-size: 0.88rem; font-weight: 700; color: var(--muted); }
+      .mini-btn {
+        border: 1px solid var(--border); background: var(--surface); border-radius: 6px;
+        padding: 6px 12px; font-size: 14px; cursor: pointer; color: var(--ink);
+      }
+      .mini-btn.del { color: var(--rust); }
+      .entry-actions label { font-size: 14px; color: var(--dim); display: inline-flex; align-items: center; gap: 6px; }
+      .entry-actions select {
+        background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+        padding: 6px 8px; font-size: 14px; color: var(--ink); max-width: 100%;
+      }
+      .entry-editor { background: var(--surface-alt); border-radius: 6px; padding: 10px; }
+      .entry-editor input[type="text"] {
+        width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+        padding: 8px; font-size: 16px; color: var(--ink);
+      }
+      .editor-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .btn-save {
+        background: var(--sage); color: #fff; border: none; border-radius: 6px;
+        padding: 8px 14px; font-size: 14px; font-weight: 500; cursor: pointer;
+      }
+      .btn-cancel {
+        background: transparent; color: var(--ink); border: 1px solid var(--border); border-radius: 6px;
+        padding: 8px 14px; font-size: 14px; cursor: pointer;
+      }
 
-      .btn {
-        border: none; border-radius: 999px; cursor: pointer; font-weight: 800;
-        background: var(--btn); color: #fff; padding: 10px 22px; font-size: 1rem;
+      .add-form { display: flex; gap: 8px; border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+      @media (min-width: 768px) { .add-form { margin-top: 12px; padding-top: 12px; } }
+      .add-form input {
+        flex: 1 1 auto; min-width: 0; background: var(--bg); border: 1px solid var(--border);
+        border-radius: 6px; padding: 8px; font-size: 16px; color: var(--ink);
       }
-      .btn:hover { background: var(--btn-dark); }
-      .btn.small { padding: 7px 16px; font-size: 0.95rem; }
-      .btn.soft { background: rgba(75,65,54,0.1); color: var(--ink); }
-      .btn.soft:hover { background: rgba(75,65,54,0.18); }
-      .btn.danger { background: #c05b4d; }
-      .btn.danger:hover { background: #a84a3e; }
-      .btn.big { font-size: 1.12rem; padding: 14px 28px; width: 100%; }
+      .add-btn {
+        flex: 0 0 auto; border: none; border-radius: 6px; padding: 8px 10px;
+        font-size: 14px; font-weight: 500; color: #fff; cursor: pointer;
+      }
+      @media (min-width: 768px) { .add-btn { font-size: 16px; } }
+      .add-btn.sage { background: var(--sage); }
+      .add-btn.rust { background: var(--rust); }
+      .add-error { color: var(--rust); font-size: 14px; margin: 6px 0 0; }
 
-      /* ---------- What goes where ---------- */
-      details.explainer {
-        max-width: 720px; margin: 16px auto 0; background: var(--card);
-        border: 1.5px solid var(--line); border-radius: var(--radius); padding: 4px 20px;
+      /* ---------- What goes where (mobile only) ---------- */
+      .wgw {
+        margin-top: 12px; background: var(--surface);
+        border: 1px solid var(--border); border-radius: var(--radius);
       }
-      details.explainer summary {
-        cursor: pointer; font-weight: 800; font-size: 1.08rem; padding: 12px 0;
+      @media (min-width: 768px) { .wgw { display: none; } }
+      .wgw summary {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-size: 18px; font-weight: 500; padding: 12px 16px; cursor: pointer;
         list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       }
-      details.explainer summary::-webkit-details-marker { display: none; }
-      details.explainer summary .chev { color: var(--muted); transition: transform 0.15s ease; }
-      details.explainer[open ] summary .chev { transform: rotate(180deg); }
-      .explainer-item { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-      .explainer-item .dot {
-        flex: 0 0 auto; width: 30px; height: 30px; border-radius: 10px; font-weight: 800;
-        display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
-      }
-      .explainer-item p { margin: 0; }
-      .explainer-item p b { display: block; margin-bottom: 2px; }
+      .wgw summary::-webkit-details-marker { display: none; }
+      .wgw summary::after { content: "+"; font-family: "Newsreader", Georgia, serif; }
+      .wgw[open ] summary::after { content: "−"; }
+      .wgw-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+      .wgw-head { display: flex; align-items: baseline; gap: 8px; }
+      .wgw-num { font-family: "Newsreader", Georgia, "Times New Roman", serif; font-weight: 600; font-size: 24px; line-height: 1; }
+      .wgw-label { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+      .wgw-plain { font-size: 14px; color: var(--dim); margin: 4px 0 0; }
 
-      /* ---------- Sections ---------- */
-      section.card {
-        background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
-        padding: 22px 24px; margin-top: 22px;
+      /* ---------- Reflection ---------- */
+      .reflection { margin-top: 32px; display: grid; grid-template-columns: 1fr; gap: 16px; }
+      @media (min-width: 768px) { .reflection { grid-template-columns: 1fr 1fr; } }
+      .refl-card { border-radius: var(--radius); padding: 16px; }
+      .refl-card.good { background: var(--sage-bg); }
+      .refl-card.drag { background: var(--rust-bg); }
+      .refl-card h3 {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-size: 20px; font-weight: 500; margin: 0 0 8px;
       }
-      section.card h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 800; }
-      section.card .sub { color: var(--muted); margin: 0 0 16px; }
+      .refl-card.good h3 { color: var(--sage); }
+      .refl-card.drag h3 { color: var(--rust); }
+      .refl-card p { font-size: 16px; margin: 0; }
+      .refl-card p + p { margin-top: 8px; }
 
-      .add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-      .add-row { border-radius: 16px; padding: 14px; }
-      .add-row.a1 { background: var(--b1); }
-      .add-row.a2 { background: var(--b2); }
-      .add-row.a3 { background: var(--b3); }
-      .add-row.a4 { background: var(--b4); }
-      .add-row label { display: block; font-weight: 800; margin-bottom: 8px; font-size: 0.98rem; }
-      .add-row .in-row { display: flex; gap: 8px; }
-      .add-row input {
-        flex: 1 1 auto; min-width: 0; padding: 9px 12px; border: 1.5px solid rgba(75,65,54,0.15);
-        border-radius: 12px; background: rgba(255,253,246,0.95); color: var(--ink); font-size: 1rem;
+      /* ---------- Balance Score ---------- */
+      .score-block {
+        margin-top: 16px; background: var(--surface);
+        border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
       }
-      .add-row .btn { flex: 0 0 auto; }
-
-      /* ---------- Balance score ---------- */
-      .score-flex { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; }
-      .score-big {
-        font-size: 4.2rem; font-weight: 800; line-height: 1; min-width: 120px; text-align: center;
-        background: var(--card-soft); border: 1.5px solid var(--line); border-radius: var(--radius);
-        padding: 16px 10px;
+      @media (min-width: 640px) { .score-block { margin-top: 24px; } }
+      .score-inner { padding: 12px; }
+      @media (min-width: 640px) {
+        .score-inner { display: flex; gap: 24px; padding: 20px; align-items: flex-start; }
       }
-      .score-side { flex: 1 1 260px; }
-      .band-label { font-size: 1.3rem; font-weight: 800; margin: 0 0 2px; }
-      .band-desc { margin: 0 0 10px; }
-      .score-sentence { margin: 0 0 10px; font-size: 1.05rem; }
-      .counts-line { font-weight: 800; margin: 0 0 6px; }
+      .score-label {
+        font-size: 11px; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.16em; color: var(--dim);
+      }
+      @media (min-width: 640px) { .score-label { font-size: 12px; } }
+      .score-num {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 600; font-size: 36px; line-height: 1.05;
+      }
+      @media (min-width: 640px) { .score-num { font-size: 48px; } }
+      @media (min-width: 768px) { .score-num { font-size: 60px; } }
+      .score-num.pos { color: var(--sage); }
+      .score-num.neg { color: var(--rust); }
+      .score-right { border-top: 1px solid var(--border); margin-top: 12px; padding-top: 12px; flex: 1 1 auto; min-width: 0; }
+      @media (min-width: 640px) {
+        .score-right { border-top: none; border-left: 1px solid var(--border); margin-top: 0; padding-top: 0; padding-left: 24px; }
+      }
+      .band-label {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 18px; margin: 0;
+      }
+      @media (min-width: 640px) { .band-label { font-size: 20px; } }
+      @media (min-width: 768px) { .band-label { font-size: 24px; } }
+      .band-hint { font-size: 14px; color: var(--dim); margin: 4px 0 0; }
+      .meaning { font-size: 16px; margin: 8px 0 0; }
+      .disclaimer { font-size: 14px; color: var(--dim); margin: 8px 0 0; }
+      .counts { font-size: 14px; font-weight: 500; margin: 12px 0 6px; }
       .bar {
-        height: 16px; border-radius: 999px; background: #efe3cb; overflow: hidden; display: flex;
-        border: 1px solid var(--line);
+        position: relative; height: 8px; border-radius: 999px;
+        background: var(--surface-alt); overflow: hidden;
       }
-      .bar .fill-good { background: var(--good); height: 100%; }
-      .bar .fill-drag { background: var(--drag); height: 100%; }
-      .honest-line { margin: 14px 0 0; color: var(--muted); font-style: italic; }
-      .goal-line { margin: 8px 0 0; font-weight: 800; color: var(--b1-deep); }
+      .bar-drag { position: absolute; top: 0; bottom: 0; right: 0; background: rgba(160, 95, 46, 0.55); }
+      .bar-good { position: absolute; top: 0; bottom: 0; left: 0; background: var(--sage); }
+      .score-strip {
+        border-top: 1px solid var(--border); background: var(--surface-alt);
+        padding: 12px; font-size: 14px; color: var(--dim);
+      }
+      @media (min-width: 640px) { .score-strip { padding: 12px 20px; } }
+
+      /* ---------- Save PDF row ---------- */
+      .pdf-row { margin-top: 12px; text-align: right; }
+      @media (min-width: 640px) { .pdf-row { margin-top: 16px; } }
+      .pdf-btn {
+        font-size: 14px; font-weight: 500; background: var(--surface);
+        border: 1px solid var(--border); border-radius: 6px;
+        padding: 6px 12px; cursor: pointer; color: var(--ink);
+      }
+      @media (min-width: 640px) { .pdf-btn { padding: 8px 16px; } }
+      .pdf-error { color: var(--rust); font-size: 14px; margin: 8px 0 0; }
+
+      /* ---------- Last month line ---------- */
+      .last-month { margin-top: 12px; font-size: 14px; color: var(--dim); }
+      .look-back {
+        background: none; border: none; text-decoration: underline; color: var(--dim);
+        font-size: 14px; cursor: pointer; padding: 0 4px;
+      }
 
       /* ---------- Plan ---------- */
-      .plan-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 6px; }
-      .plan-note { color: var(--muted); margin: 6px 0 0; }
-      .move-card {
-        background: var(--card-soft); border: 1.5px solid var(--line); border-radius: var(--radius);
-        padding: 20px 22px; margin-top: 16px;
+      .plan { margin-top: 48px; }
+      .plan h2 {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 30px; margin: 0;
       }
-      .move-title { font-size: 1.28rem; font-weight: 800; margin: 0 0 14px; line-height: 1.3; }
-      .step-row { margin-bottom: 12px; }
-      .step-row label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.98rem; }
-      .step-row input[type="text"] {
-        width: 100%; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 12px;
-        background: #fff; color: var(--ink); font-size: 1rem;
+      .plan-intro { max-width: 672px; font-size: 16px; margin: 8px 0 0; }
+      .good-news { margin-top: 20px; background: var(--sage-bg); border-radius: var(--radius); padding: 20px; }
+      .good-news h3 {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 24px; color: var(--sage); margin: 0 0 8px;
       }
-      .step-row .step-text { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; }
-      .move-meta { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; margin: 4px 0 16px; }
-      .move-meta .rhythm { font-weight: 700; }
-      .move-meta label { font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
-      .move-meta input[type="date"] {
-        padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-size: 1rem;
-      }
-      .upnext { margin-top: 18px; }
-      .upnext h3, .finished h3 { font-size: 1.1rem; margin: 0 0 8px; }
-      .upnext ul, .finished ul { margin: 0; padding-left: 22px; }
-      .upnext li, .finished li { margin-bottom: 5px; }
-      .finished { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
-      .finished li { color: var(--muted); }
-      .finished li .tick { color: var(--b1-deep); font-weight: 800; }
-      .empty-note { color: var(--muted); font-style: italic; margin: 10px 0 0; }
+      .good-news p { font-size: 16px; margin: 0; }
+      .good-news p + p { margin-top: 8px; }
+      .plan-status { margin-top: 24px; font-size: 16px; color: var(--dim); }
+      .move-list { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; }
 
-      .pdf-row { margin-top: 22px; text-align: center; }
-      .attribution { text-align: center; color: var(--muted); margin: 30px auto 0; max-width: 560px; font-size: 0.98rem; }
-      .reset-zone { text-align: center; margin-top: 34px; }
-      .reset-btn {
-        background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.95rem;
-        text-decoration: underline; padding: 10px 14px; font-weight: 600;
+      .move-card { border-radius: var(--radius); padding: 20px; background: var(--surface); border: 1px solid var(--border); }
+      .move-card.done { background: var(--sage-bg); border-color: transparent; }
+      .move-eyebrow { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--dim); }
+      .move-title {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 24px; line-height: 1.25; margin: 4px 0 0;
       }
-      .reset-confirm {
-        display: inline-block; background: var(--card); border: 1.5px solid var(--line);
-        border-radius: 16px; padding: 16px 20px;
+      .move-title .sep { color: var(--dim); }
+      .move-steps { margin-top: 12px; font-size: 16px; }
+      .move-steps p { margin: 0; }
+      .move-steps p + p { margin-top: 4px; }
+      .lbl-ease { font-weight: 700; color: var(--rust); }
+      .lbl-start { font-weight: 700; color: var(--sage); }
+      .rhythm {
+        display: inline-block; margin-top: 12px; background: var(--surface-alt);
+        border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 500;
       }
-      .reset-confirm p { margin: 0 0 12px; font-weight: 700; }
-      .reset-confirm .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .done-line { margin-top: 12px; font-size: 16px; font-weight: 500; color: var(--sage); }
+      .move-btn {
+        margin-top: 16px; width: 100%; border-radius: var(--radius); padding: 12px 20px;
+        font-size: 18px; font-weight: 500; cursor: pointer; border: none;
+        background: var(--sage); color: #fff;
+      }
+      @media (min-width: 640px) { .move-btn { width: auto; } }
+      .move-btn.undo { background: var(--surface); color: var(--sage); border: 1px solid var(--sage); }
 
-      @media (max-width: 620px) {
-        body { font-size: 16px; }
-        .wrap { padding: 12px 10px 30px; }
-        h1 { font-size: 1.7rem; margin-top: 2px; }
-        .tagline { margin-bottom: 10px; }
-        .steps-strip { font-size: 0.88rem; padding: 8px 10px; gap: 4px 10px; margin-bottom: 10px; border-radius: 18px; }
-        .frame-line { font-size: 0.92rem; margin-bottom: 12px; }
-        .top-row { gap: 8px; margin-bottom: 10px; }
-        .board { grid-template-columns: 30px 1fr 1fr; gap: 4px; }
-        .colhead { font-size: 0.98rem; padding-bottom: 2px; }
-        .rowhead span { font-size: 0.8rem; }
-        .box { min-height: 146px; padding: 8px 8px 7px; border-radius: 14px; gap: 5px; }
-        .box-num { font-size: 0.7rem; padding: 1px 7px; }
-        .box-name { font-size: 0.82rem; }
-        .chip { padding: 3px 4px 3px 8px; border-radius: 10px; }
-        .chip .chip-text { font-size: 0.88rem; }
-        .chip-btn { width: 26px; height: 26px; margin: 2px; font-size: 0.85rem; }
-        .box-empty { font-size: 0.82rem; }
-        details.explainer { padding: 2px 14px; margin-top: 12px; }
-        section.card { padding: 16px 14px; margin-top: 16px; border-radius: 16px; }
-        section.card h2 { font-size: 1.25rem; }
-        .add-grid { grid-template-columns: 1fr; gap: 10px; }
-        .score-big { font-size: 3rem; min-width: 92px; padding: 12px 6px; }
-        .move-card { padding: 16px 14px; }
-        .move-title { font-size: 1.12rem; }
+      .move-edit { margin-top: 16px; }
+      .move-edit summary { font-size: 14px; color: var(--dim); cursor: pointer; }
+      .ec-row { border-top: 1px solid var(--border); padding: 10px 0; }
+      .ec-row:first-child { margin-top: 8px; }
+      .ec-main { display: flex; align-items: flex-start; gap: 8px; }
+      .ec-label { display: flex; align-items: flex-start; gap: 8px; flex: 1 1 auto; min-width: 0; cursor: pointer; }
+      .ec-label input[type="checkbox"] { width: 20px; height: 20px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--sage); }
+      .ec-text { font-size: 16px; overflow-wrap: anywhere; }
+      .ec-text.checked { text-decoration: line-through; color: var(--dim); }
+      .ec-sub { font-size: 14px; color: var(--dim); margin: 4px 0 0 28px; }
+      .ec-sub .overdue { color: var(--rust); }
+      .ec-actions {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 0 28px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 8px;
       }
+      .ec-editor { background: var(--surface-alt); border-radius: 6px; padding: 10px; margin: 8px 0 0 28px; }
+      .ec-editor label { display: block; font-size: 14px; font-weight: 500; margin: 0 0 4px; }
+      .ec-editor input[type="text"], .ec-editor input[type="date"] {
+        width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+        padding: 8px; font-size: 16px; color: var(--ink); margin-bottom: 10px;
+      }
+
+      .waiting { margin-top: 24px; }
+      .waiting h3 {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 20px; margin: 0;
+      }
+      .waiting-sub { font-size: 14px; color: var(--dim); margin: 4px 0 0; }
+      .waiting-rows { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+      .waiting-row { display: flex; gap: 10px; align-items: flex-start; font-size: 16px; }
+      .waiting-box {
+        flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px;
+        border: 1.5px solid var(--border); border-radius: 4px; background: var(--surface);
+      }
+
+      .finished { margin-top: 24px; }
+      .finished summary {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 20px; cursor: pointer;
+      }
+      .finished-list { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; }
+
+      .make-plan { margin-top: 24px; }
+      .make-plan-btn {
+        width: 100%; background: var(--sage); color: #fff; border: none;
+        border-radius: var(--radius); padding: 14px 20px; font-size: 18px; font-weight: 500; cursor: pointer;
+      }
+      @media (min-width: 640px) { .make-plan-btn { width: auto; } }
+      .make-plan-help { margin-top: 8px; max-width: 672px; font-size: 16px; color: var(--dim); }
+      .nothing-to-plan { margin-top: 24px; font-size: 16px; color: var(--dim); }
+
+      /* ---------- About ---------- */
+      .about { margin-top: 40px; max-width: 672px; }
+      .about h2 {
+        font-family: "Newsreader", Georgia, "Times New Roman", serif;
+        font-weight: 500; font-size: 24px; margin: 0;
+      }
+      .about ol { margin: 4px 0 0; padding-left: 24px; }
+      .about li { font-size: 16px; margin-top: 8px; }
+      .about-foot { margin-top: 16px; font-size: 14px; color: var(--dim); }
+      .about-foot a { color: var(--dim); text-decoration: underline; }
+
+      /* ---------- Start fresh ---------- */
+      .start-fresh { margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px; }
+      .sf-btn {
+        border: 1px solid var(--border); background: transparent; border-radius: 6px;
+        padding: 6px 12px; font-size: 14px; color: var(--dim); cursor: pointer;
+      }
+      .sf-btn.rust { color: var(--rust); font-weight: 500; }
+      .sf-btn.medium { font-weight: 500; }
+      .sf-q { font-size: 16px; font-weight: 500; margin: 0; }
+      .sf-note { font-size: 14px; color: var(--dim); max-width: 672px; margin: 8px 0 0; }
+      .sf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     </style>
   </head>
   <body>
     <div class="wrap">
-      <h1>Happiness Box</h1>
-      <p class="tagline">A simple way to see what's filling your days — and what you'd like to change.</p>
+      <h1>The Happiness Box</h1>
 
-      <div class="steps-strip" aria-label="Three simple steps">
-        <span><b>1.</b> Fill in the boxes</span>
-        <span><b>2.</b> Press one button</span>
-        <span><b>3.</b> Do one small move</span>
-      </div>
-
-      <p class="frame-line">
-        A once-a-month check-in. Fill in your boxes, make your moves, then come back next month and see what moved.
-        <span class="jan" id="janLine" hidden>January — this is the big New Year check-in.</span>
-      </p>
-
-      <div class="top-row">
-        <div class="name-field">
-          <label for="nameInput">Your name (for your PDF)</label>
-          <input type="text" id="nameInput" placeholder="Optional" autocomplete="name" />
-        </div>
-        <div class="month-field">
-          <label for="monthSelect">Check-in month</label>
+      <div class="picker-wrap" id="pickerWrap" hidden>
+        <div class="picker-row">
+          <label for="monthSelect">Check-in</label>
           <select id="monthSelect"></select>
         </div>
-      </div>
-
-      <div class="last-month" id="lastMonthBar" hidden>
-        <p id="lastMonthText"></p>
-        <button type="button" class="link-btn" id="lastMonthBtn">Look back</button>
-      </div>
-
-      <div class="readonly-banner" id="readonlyBanner" hidden>
-        <p id="readonlyText"></p>
-        <button type="button" class="btn soft small" id="backToCurrentBtn">Back to this month</button>
+        <p class="looking-back" id="lookingBack" hidden></p>
       </div>
 
       <!-- The square -->
-      <div class="board" role="img" aria-label="A two by two square. Columns: Doing and Not Doing. Rows: Want to do and Don't want to do.">
+      <div class="square" role="img" aria-label="A two by two square. Columns: Doing and Not Doing. Rows: Want to do and Don't want to do.">
         <div class="corner"></div>
-        <div class="colhead">Doing</div>
-        <div class="colhead">Not Doing</div>
-        <div class="rowhead"><span>Want to do</span></div>
-        <div class="box b1" id="box1"></div>
-        <div class="box b2" id="box2"></div>
-        <div class="rowhead"><span>Don't want to do</span></div>
-        <div class="box b3" id="box3"></div>
-        <div class="box b4" id="box4"></div>
+        <div class="axis-top">Doing</div>
+        <div class="axis-top bl">Not Doing</div>
+        <div class="axis-left bb"><span>Want to do</span></div>
+        <div class="quad q1" id="quad1"></div>
+        <div class="quad q2" id="quad2"></div>
+        <div class="axis-left"><span>Don't want to do</span></div>
+        <div class="quad q3" id="quad3"></div>
+        <div class="quad q4" id="quad4"></div>
       </div>
 
-      <details class="explainer" id="explainer">
-        <summary>What goes where <span class="chev" aria-hidden="true">▾</span></summary>
-        <div class="explainer-item">
-          <div class="dot" style="background: var(--b1);">1</div>
-          <p><b>Want to do · Doing</b>Things you want to do and you are doing. This is the good stuff — keep it going.</p>
-        </div>
-        <div class="explainer-item">
-          <div class="dot" style="background: var(--b2);">2</div>
-          <p><b>Want to do · Not Doing</b>Things you want to do but aren't doing yet. This is your "someday" list — your plan below will help you start.</p>
-        </div>
-        <div class="explainer-item">
-          <div class="dot" style="background: var(--b3);">3</div>
-          <p><b>Don't want to do · Doing</b>Things you don't want to do but you're doing anyway. These are the drains — your plan below will help you ease off them.</p>
-        </div>
-        <div class="explainer-item">
-          <div class="dot" style="background: var(--b4);">4</div>
-          <p><b>Don't want to do · Not Doing</b>You've stopped these and want them to stay stopped — things you're keeping out of your life on purpose. (e.g. smoking, if you've quit).</p>
+      <!-- What goes where (mobile only) -->
+      <details class="wgw" id="wgw">
+        <summary>What goes where — what each box means</summary>
+        <div class="wgw-body">
+          <div class="wgw-item">
+            <div class="wgw-head"><span class="wgw-num tone-sage">1</span><span class="wgw-label">Want to · Doing</span></div>
+            <p class="wgw-plain">You want to do these, and you are doing them — the good stuff. Protect it. (e.g. walking every day)</p>
+          </div>
+          <div class="wgw-item">
+            <div class="wgw-head"><span class="wgw-num tone-rust">2</span><span class="wgw-label">Want to · Not doing</span></div>
+            <p class="wgw-plain">You want to do these, but you're not doing them yet — the “someday” list. (e.g. exercising, travelling)</p>
+          </div>
+          <div class="wgw-item">
+            <div class="wgw-head"><span class="wgw-num tone-rust">3</span><span class="wgw-label">Don't want to · Doing</span></div>
+            <p class="wgw-plain">You are doing these, but you don't want to be — the drag on your days. (e.g. working too much, too much TV)</p>
+          </div>
+          <div class="wgw-item">
+            <div class="wgw-head"><span class="wgw-num tone-sage">4</span><span class="wgw-label">Don't want to · Not doing</span></div>
+            <p class="wgw-plain">You've stopped these and want them to stay stopped — things you're keeping out of your life on purpose. (e.g. smoking, if you've quit)</p>
+          </div>
         </div>
       </details>
 
-      <!-- Add entries -->
-      <section class="card" id="addSection">
-        <h2>Add to your boxes</h2>
-        <p class="sub">Type something in and press Add — it will appear in the square above. Tap the pencil on any entry to change it, move it, or remove it.</p>
-        <div class="add-grid">
-          <div class="add-row a1">
-            <label for="add1">Box 1 — Want to do · Doing</label>
-            <div class="in-row">
-              <input type="text" id="add1" placeholder="e.g. Walking the dog" />
-              <button type="button" class="btn small" data-add="1">Add</button>
-            </div>
-          </div>
-          <div class="add-row a2">
-            <label for="add2">Box 2 — Want to do · Not Doing</label>
-            <div class="in-row">
-              <input type="text" id="add2" placeholder="e.g. Learn the piano" />
-              <button type="button" class="btn small" data-add="2">Add</button>
-            </div>
-          </div>
-          <div class="add-row a3">
-            <label for="add3">Box 3 — Don't want to do · Doing</label>
-            <div class="in-row">
-              <input type="text" id="add3" placeholder="e.g. Phone scrolling" />
-              <button type="button" class="btn small" data-add="3">Add</button>
-            </div>
-          </div>
-          <div class="add-row a4">
-            <label for="add4">Box 4 — Don't want to do · Not Doing</label>
-            <div class="in-row">
-              <input type="text" id="add4" placeholder="e.g. Smoking — quit last year" />
-              <button type="button" class="btn small" data-add="4">Add</button>
-            </div>
-          </div>
+      <!-- Reflection -->
+      <section class="reflection" id="reflection" hidden>
+        <div class="refl-card good">
+          <h3>What's right with your life</h3>
+          <p id="reflGoodBody"></p>
+        </div>
+        <div class="refl-card drag">
+          <h3>Where somedays lurk</h3>
+          <div id="reflDragBody"></div>
         </div>
       </section>
 
-      <!-- Balance score -->
-      <section class="card" id="scoreSection">
-        <h2>Balance Score</h2>
-        <div class="score-flex">
-          <div class="score-big" id="scoreBig">0</div>
-          <div class="score-side">
-            <p class="band-label" id="bandLabel">Getting started</p>
-            <p class="band-desc" id="bandDesc"></p>
-            <p class="score-sentence" id="scoreSentence"></p>
-            <p class="counts-line" id="countsLine"></p>
-            <div class="bar" aria-hidden="true"><div class="fill-good" id="barGood"></div><div class="fill-drag" id="barDrag"></div></div>
+      <!-- Balance Score -->
+      <section class="score-block" id="scoreBlock">
+        <div class="score-inner">
+          <div class="score-left">
+            <div class="score-label">Balance Score</div>
+            <div class="score-num pos" id="scoreNum">0</div>
+          </div>
+          <div class="score-right">
+            <p class="band-label" id="bandLabel"></p>
+            <p class="band-hint" id="bandHint"></p>
+            <p class="meaning" id="meaning"></p>
+            <p class="disclaimer">This isn't a happiness meter — doing the right things doesn't guarantee happy. It just shows how balanced your days are: how much of your life is in the good boxes versus the stuck ones.</p>
+            <div id="barWrap" hidden>
+              <p class="counts" id="countsLine"></p>
+              <div class="bar" aria-hidden="true"><div class="bar-drag" id="barDrag"></div><div class="bar-good" id="barGood"></div></div>
+            </div>
           </div>
         </div>
-        <p class="honest-line">This score measures balance, not happiness. Doing the right things doesn't guarantee you're happy — it shows how balanced your days are.</p>
-        <p class="goal-line" id="goalLine"></p>
-      </section>
-
-      <!-- Your plan -->
-      <section class="card" id="planSection">
-        <h2>Your plan</h2>
-        <p class="sub">One press pairs up something you'd like to ease off with something you'd like to start, and gives each move a small first step.</p>
-        <div class="plan-actions" id="planActions">
-          <button type="button" class="btn" id="makePlanBtn">Make my plan</button>
-        </div>
-        <p class="plan-note" id="planNote"></p>
-        <div id="moveCards"></div>
-        <div class="upnext" id="upNext" hidden>
-          <h3>Coming up after these</h3>
-          <ul id="upNextList"></ul>
-        </div>
-        <div class="finished" id="finishedSection" hidden>
-          <h3>Finished moves</h3>
-          <ul id="finishedList"></ul>
-        </div>
+        <div class="score-strip" id="scoreStrip" hidden></div>
       </section>
 
       <div class="pdf-row">
-        <button type="button" class="btn" id="pdfBtn">Save PDF</button>
+        <button type="button" class="pdf-btn" id="pdfBtn">Save PDF</button>
+        <p class="pdf-error" id="pdfError" hidden></p>
       </div>
 
-      <p class="attribution">Based on Sam Horn's Happiness Box from <i>Someday Is Not a Day in the Week</i>.</p>
+      <p class="last-month" id="lastMonth" hidden><span id="lastMonthText"></span><button type="button" class="look-back" id="lastMonthBtn">Look back</button></p>
 
-      <div class="reset-zone" id="resetZone">
-        <button type="button" class="reset-btn" id="resetBtn">Start fresh</button>
-        <div class="reset-confirm" id="resetConfirm" hidden>
-          <p>Start fresh? This clears your current boxes and plan.</p>
-          <div class="row">
-            <button type="button" class="btn danger small" id="resetYes">Start fresh</button>
-            <button type="button" class="btn soft small" id="resetNo">Keep it</button>
+      <!-- Your plan -->
+      <section class="plan" id="planSection">
+        <h2 id="planHeading">Your plan</h2>
+        <p class="plan-intro">This is a once-a-month check-in. Fill in your boxes, make your moves, then come back next month and see what moved. January's check-in is the big New Year one — but every month counts, and nothing here nags you in between.</p>
+        <p class="plan-intro">One move at a time. Each move is a simple swap: <b>ease off</b> one thing from Box 3, and use that time to <b>start</b> one thing from Box 2. Do the move a few times in the week, then press the button on it — that's a real step, and your score jumps when you do.</p>
+
+        <div class="good-news" id="goodNews" hidden>
+          <h3>First, the good news</h3>
+          <div id="goodNewsBody"></div>
+        </div>
+
+        <p class="plan-status" id="planStatus" hidden></p>
+        <div class="move-list" id="moveList"></div>
+
+        <div class="waiting" id="waitingBlock" hidden>
+          <h3>Waiting for later</h3>
+          <p class="waiting-sub">These become your next moves as you finish the ones above — no rush.</p>
+          <div class="waiting-rows" id="waitingRows"></div>
+        </div>
+
+        <details class="finished" id="finishedDetails" hidden>
+          <summary id="finishedSummary">Moves you've finished (0)</summary>
+          <div class="finished-list" id="finishedList"></div>
+        </details>
+
+        <div id="makePlanWrap"></div>
+      </section>
+
+      <!-- About -->
+      <section class="about">
+        <h2>How it works, in plain words</h2>
+        <ol>
+          <li>Fill in the four boxes with the first things that come to mind. First answers are the honest ones.</li>
+          <li>Boxes 1 and 4 are the good boxes. Boxes 2 and 3 are the stuck boxes. Together they make your Balance Score, further down the page, just above your plan.</li>
+          <li>Ask of everything in Boxes 2 and 3: how long has it been sitting there?</li>
+          <li>Press “Make my plan.” We pair things up for you: ease off one Box 3 thing to make room for one Box 2 thing. Each pair is one move, with a first step and a simple rhythm for the week. Nothing to fill in.</li>
+          <li>Do Move 1. When you've really done it, press “I did this move.” Your answers move into the good boxes, and your score jumps. Then take the next move.</li>
+        </ol>
+        <p class="about-foot">From <i>Someday Is Not a Day in the Week</i> by Sam Horn. Read more: <a href="https://www.intrigueagency.com/serendestinycom/2019/4/1/the-happiness-quiz-from-sam-horns-someday-is-not-a-day-in-the-week" target="_blank" rel="noopener">The Happiness Box at the Intrigue Agency</a> · <a href="https://www.quickanddirtytips.com/qdtarchive/how-to-be-happier-today/" target="_blank" rel="noopener">“How to Be Happier Today” at Quick and Dirty Tips</a></p>
+      </section>
+
+      <!-- Start fresh -->
+      <section class="start-fresh" id="startFresh">
+        <div id="sfIdle">
+          <button type="button" class="sf-btn" id="sfBtn">Start fresh</button>
+        </div>
+        <div id="sfConfirm" hidden>
+          <p class="sf-q">Start fresh? This clears your current boxes and plan.</p>
+          <p class="sf-note">Past months stay saved, exactly as they were — you can still look back at them any time.</p>
+          <div class="sf-row">
+            <button type="button" class="sf-btn rust" id="sfYes">Start fresh</button>
+            <button type="button" class="sf-btn medium" id="sfNo">Keep it</button>
           </div>
         </div>
-      </div>
+      </section>
     </div>
 
     <script>
@@ -494,20 +574,27 @@
       var viewYM = CURRENT_YM;
       var LS_PREFIX = "happiness-box:";
       var LS_NAME = "happiness-box:name";
+      var storedName = "";
+      try { storedName = localStorage.getItem(LS_NAME) || ""; } catch (e) {}
 
       function emptyState() {
         return { boxes: { "1": [], "2": [], "3": [], "4": [] }, moves: [] };
       }
       function loadState(ym) {
+        var s;
         try {
           var raw = localStorage.getItem(LS_PREFIX + ym);
           if (!raw) return emptyState();
-          var s = JSON.parse(raw);
+          s = JSON.parse(raw);
           if (!s || !s.boxes) return emptyState();
-          ["1", "2", "3", "4"].forEach(function (k) { if (!Array.isArray(s.boxes[k])) s.boxes[k] = []; });
-          if (!Array.isArray(s.moves)) s.moves = [];
-          return s;
         } catch (e) { return emptyState(); }
+        ["1", "2", "3", "4"].forEach(function (k) { if (!Array.isArray(s.boxes[k])) s.boxes[k] = []; });
+        if (!Array.isArray(s.moves)) s.moves = [];
+        // Backfill the "in this box since" date for entries saved by older versions.
+        ["1", "2", "3", "4"].forEach(function (k) {
+          s.boxes[k].forEach(function (e) { if (!e.since) e.since = ym + "-01"; });
+        });
+        return s;
       }
       function saveState() {
         if (viewYM !== CURRENT_YM) return;
@@ -526,11 +613,6 @@
         } catch (e) {}
         return out.sort();
       }
-      function stateHasData(s) {
-        var n = 0;
-        ["1", "2", "3", "4"].forEach(function (k) { n += s.boxes[k].length; });
-        return n > 0 || s.moves.length > 0;
-      }
       function scoreOf(s) {
         var good = s.boxes["1"].length + s.boxes["4"].length;
         var drag = s.boxes["2"].length + s.boxes["3"].length;
@@ -539,12 +621,42 @@
 
       var state = loadState(viewYM);
       var editingId = null;
+      var openActionsId = null;
+      var openRowKey = null;
+      var editingRowKey = null;
+      var openMoveEditId = null;
       var uidCounter = 0;
       function uid() {
         uidCounter++;
         return "e" + Date.now().toString(36) + uidCounter.toString(36) + Math.floor(Math.random() * 1e6).toString(36);
       }
       function isReadOnly() { return viewYM !== CURRENT_YM; }
+
+      /* ---------------- Box copy ---------------- */
+      var BOXES = {
+        1: { label: "Want to · Doing", tone: "sage",
+             question: "What are you doing in your life that you want to be doing?",
+             plain: "You want to do these, and you are doing them — the good stuff. Protect it. (e.g. walking every day)",
+             placeholder: "e.g. Walking every day, work you love…" },
+        2: { label: "Want to · Not doing", tone: "rust",
+             question: "What are you not doing in your life that you want to be doing?",
+             plain: "You want to do these, but you're not doing them yet — the “someday” list. (e.g. exercising, travelling)",
+             placeholder: "e.g. Exercising, travelling, enough sleep…" },
+        3: { label: "Don't want to · Doing", tone: "rust",
+             question: "What are you doing in your life you don't want to be doing?",
+             plain: "You are doing these, but you don't want to be — the drag on your days. (e.g. working too much, too much TV)",
+             placeholder: "e.g. Too much TV, overspending, long commute…" },
+        4: { label: "Don't want to · Not doing", tone: "sage",
+             question: "What are you not doing in your life that you don't want to be doing?",
+             plain: "You've stopped these and want them to stay stopped — things you're keeping out of your life on purpose. (e.g. smoking, if you've quit)",
+             placeholder: "e.g. Not working 60-hour weeks…" }
+      };
+      var PDF_BOX_NAMES = {
+        1: "Want to do · Doing",
+        2: "Want to do · Not Doing",
+        3: "Don't want to do · Doing",
+        4: "Don't want to do · Not Doing"
+      };
 
       /* ---------------- Smart first steps ---------------- */
       // Necessities first (Box 3 only): things a person may HAVE to do.
@@ -655,6 +767,12 @@
 
       /* ---------------- Helpers ---------------- */
       function el(id) { return document.getElementById(id); }
+      function mk(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
       function findEntry(boxNum, id) {
         var arr = state.boxes[String(boxNum)];
         for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
@@ -669,17 +787,13 @@
           state.boxes[String(b)] = state.boxes[String(b)].filter(function (e) { return e.id !== id; });
         }
       }
-      var BOX_NAMES = {
-        1: "Want to do · Doing",
-        2: "Want to do · Not Doing",
-        3: "Don't want to do · Doing",
-        4: "Don't want to do · Not Doing"
-      };
-      function moveTitle(m) {
-        if (m.b3Text && m.b2Text) return "Ease off " + m.b3Text + " — to make room for — " + m.b2Text;
-        if (m.b2Text) return "Start " + m.b2Text;
-        if (m.b3Text) return "Ease off " + m.b3Text;
-        return "A move";
+      function moveEntryTo(entry, targetBox) {
+        removeEntryEverywhere(entry.id);
+        entry.since = isoOf(new Date());
+        state.boxes[String(targetBox)].push(entry);
+      }
+      function isoOf(d) {
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       }
       function plusDays(iso, days) {
         var p = iso.split("-");
@@ -687,176 +801,331 @@
         d.setDate(d.getDate() + days);
         return isoOf(d);
       }
-      function isoOf(d) {
-        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var MONTHS_S = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var DAYS_S = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      function parseIso(iso) {
+        var p = iso.split("-");
+        return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      }
+      function fmtDate(iso) {
+        if (!iso) return "";
+        var p = iso.split("-");
+        return MONTHS_S[Number(p[1]) - 1] + " " + Number(p[2]) + ", " + p[0];
+      }
+      function fmtDateFull(iso) {
+        if (!iso) return "";
+        return DAYS_S[parseIso(iso).getDay()] + ", " + fmtDate(iso);
       }
       function prettyDate(iso) {
         if (!iso) return "";
-        var p = iso.split("-");
-        var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var d = parseIso(iso);
         return d.toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
       }
+      function daysSince(iso) {
+        if (!iso) return 0;
+        var a = parseIso(iso);
+        var now = new Date();
+        var b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var d = Math.round((b - a) / 86400000);
+        return d < 0 ? 0 : d;
+      }
+      function durationText(iso) {
+        var d = daysSince(iso);
+        if (d === 0) return "added today";
+        if (d < 60) return d === 1 ? "1 day so far" : d + " days so far";
+        var m = Math.round(d / 30.44);
+        return m === 1 ? "about 1 month so far" : "about " + m + " months so far";
+      }
+      function durationShort(iso) {
+        var d = daysSince(iso);
+        if (d === 0) return "added today";
+        if (d < 60) return d === 1 ? "1 day" : d + " days";
+        var m = Math.round(d / 30.44);
+        return m === 1 ? "about 1 month" : "about " + m + " months";
+      }
+      function fmtScore(n) {
+        if (n > 0) return "+" + n;
+        if (n < 0) return "−" + Math.abs(n);
+        return "0";
+      }
+      function quotedList(texts) {
+        var shown = texts.slice(0, 3).map(function (t) { return "“" + t + "”"; });
+        var s;
+        if (shown.length === 0) s = "";
+        else if (shown.length === 1) s = shown[0];
+        else if (shown.length === 2) s = shown[0] + " and " + shown[1];
+        else s = shown[0] + ", " + shown[1] + " and " + shown[2];
+        if (texts.length > 3) s += " — and " + (texts.length - 3) + " more";
+        return s;
+      }
+      function moveTitlePlain(m) {
+        if (m.b3Text && m.b2Text) return "Ease off “" + m.b3Text + "” — to make room for — “" + m.b2Text + "”";
+        if (m.b2Text) return "Start “" + m.b2Text + "”";
+        if (m.b3Text) return "Ease off “" + m.b3Text + "”";
+        return "A move";
+      }
+      function pdfMoveTitle(m) {
+        if (m.b3Text && m.b2Text) return "Ease off " + m.b3Text + " — to make room for — " + m.b2Text;
+        if (m.b2Text) return "Start " + m.b2Text;
+        if (m.b3Text) return "Ease off " + m.b3Text;
+        return "A move";
+      }
+      // Remove an entry from any unfinished move; drop the move if both sides are gone.
+      function detachFromMoves(entryId) {
+        state.moves = state.moves.filter(function (m) {
+          if (m.done) return true;
+          if (m.b2Id === entryId) { m.b2Id = null; m.b2Text = null; m.step2 = null; m.check2 = false; }
+          if (m.b3Id === entryId) { m.b3Id = null; m.b3Text = null; m.step3 = null; m.check3 = false; }
+          return !!(m.b2Id || m.b3Id);
+        });
+      }
 
-      /* ---------------- Rendering: the square ---------------- */
-      function renderSquare() {
-        for (var b = 1; b <= 4; b++) {
-          var boxEl = el("box" + b);
-          boxEl.innerHTML = "";
-          var head = document.createElement("div");
-          head.className = "box-head";
-          var num = document.createElement("span");
-          num.className = "box-num";
-          num.textContent = "Box " + b;
-          var nm = document.createElement("span");
-          nm.className = "box-name";
-          nm.textContent = BOX_NAMES[b];
-          head.appendChild(num); head.appendChild(nm);
-          boxEl.appendChild(head);
-
-          var entries = state.boxes[String(b)];
-          if (entries.length === 0) {
-            var empty = document.createElement("div");
-            empty.className = "box-empty";
-            empty.textContent = "Nothing here yet";
-            boxEl.appendChild(empty);
+      /* ---------------- Check-in picker ---------------- */
+      function renderPicker() {
+        var saved = monthsWithData();
+        var months = saved.slice();
+        [CURRENT_YM, viewYM].forEach(function (ym) { if (months.indexOf(ym) === -1) months.push(ym); });
+        months.sort().reverse();
+        el("pickerWrap").hidden = !(saved.length >= 2 || isReadOnly());
+        var sel = el("monthSelect");
+        sel.innerHTML = "";
+        var lastYear = null, group = null;
+        months.forEach(function (ym) {
+          var year = ym.slice(0, 4);
+          if (year !== lastYear) {
+            group = document.createElement("optgroup");
+            group.label = year;
+            sel.appendChild(group);
+            lastYear = year;
           }
-          entries.forEach(function (entry) { boxEl.appendChild(renderChip(b, entry)); });
-        }
+          var opt = document.createElement("option");
+          opt.value = ym;
+          opt.textContent = monthLabel(ym) + (ym === CURRENT_YM ? " — this month" : "");
+          if (ym === viewYM) opt.selected = true;
+          group.appendChild(opt);
+        });
+        var ro = isReadOnly();
+        el("lookingBack").hidden = !ro;
+        if (ro) el("lookingBack").textContent = "Looking back at your " + monthLabel(viewYM) + " check-in, saved as it was.";
       }
 
-      function renderChip(boxNum, entry) {
-        if (editingId === entry.id && !isReadOnly()) return renderChipEditor(boxNum, entry);
-        var chip = document.createElement("div");
-        chip.className = "chip";
-        var txt = document.createElement("span");
-        txt.className = "chip-text";
-        txt.textContent = entry.text;
-        chip.appendChild(txt);
-        if (!isReadOnly()) {
-          var editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.className = "chip-btn";
-          editBtn.textContent = "✎";
-          editBtn.title = "Edit, move or remove";
-          editBtn.setAttribute("aria-label", "Edit " + entry.text);
-          editBtn.addEventListener("click", function () { editingId = entry.id; renderAll(); });
-          chip.appendChild(editBtn);
-        }
-        return chip;
+      /* ---------------- The square ---------------- */
+      function renderSquare() {
+        for (var b = 1; b <= 4; b++) renderQuad(b);
       }
 
-      function renderChipEditor(boxNum, entry) {
-        var ed = document.createElement("div");
-        ed.className = "chip-editor";
+      function renderQuad(b) {
+        var quad = el("quad" + b);
+        quad.innerHTML = "";
+        var meta = BOXES[b];
+        var ro = isReadOnly();
+
+        var head = mk("div", "q-head");
+        var num = mk("span", "q-num tone-" + meta.tone, String(b));
+        head.appendChild(num);
+        head.appendChild(mk("span", "q-mobile-label", meta.label));
+        head.appendChild(mk("span", "q-question", meta.question));
+        quad.appendChild(head);
+        quad.appendChild(mk("p", "q-plain", meta.plain));
+
+        var entries = state.boxes[String(b)];
+        if (entries.length === 0) {
+          quad.appendChild(mk("p", "box-empty", "Nothing here yet — what comes to mind first?"));
+        } else {
+          var list = mk("div", "entries");
+          entries.forEach(function (entry) { list.appendChild(renderEntry(b, entry)); });
+          quad.appendChild(list);
+        }
+
+        if (!ro) quad.appendChild(renderAddForm(b, meta));
+      }
+
+      function renderEntry(b, entry) {
+        var ro = isReadOnly();
+        if (editingId === entry.id && !ro) return renderEntryEditor(entry);
+
+        var wrap = mk("div", "entry");
+        var main = mk("div", "entry-main");
+        main.appendChild(mk("span", "entry-text", entry.text));
+        if (!ro) {
+          var dots = mk("button", "dots-btn", "⋯");
+          dots.type = "button";
+          dots.setAttribute("aria-label", "Actions for " + entry.text);
+          dots.addEventListener("click", function () {
+            openActionsId = openActionsId === entry.id ? null : entry.id;
+            renderSquare();
+          });
+          main.appendChild(dots);
+        }
+        wrap.appendChild(main);
+
+        if ((b === 2 || b === 3) && entry.since) {
+          wrap.appendChild(mk("p", "entry-since",
+            "In this box since " + fmtDate(entry.since) + " · " + durationText(entry.since)));
+        }
+
+        if (!ro && openActionsId === entry.id) wrap.appendChild(renderEntryActions(b, entry));
+        return wrap;
+      }
+
+      function renderEntryActions(b, entry) {
+        var panel = mk("div", "entry-actions");
+        var editBtn = mk("button", "mini-btn", "Edit");
+        editBtn.type = "button";
+        editBtn.addEventListener("click", function () {
+          editingId = entry.id; openActionsId = null; renderAll();
+        });
+        var delBtn = mk("button", "mini-btn del", "Delete");
+        delBtn.type = "button";
+        delBtn.addEventListener("click", function () {
+          removeEntryEverywhere(entry.id);
+          detachFromMoves(entry.id);
+          openActionsId = null;
+          saveState(); renderAll();
+        });
+        panel.appendChild(editBtn);
+        panel.appendChild(delBtn);
+
+        var lab = mk("label", null, "Move to…");
+        var sel = document.createElement("select");
+        sel.setAttribute("aria-label", "Move to another box");
+        for (var t = 1; t <= 4; t++) {
+          var opt = document.createElement("option");
+          opt.value = String(t);
+          opt.textContent = "Box " + t + " — " + BOXES[t].label;
+          if (t === b) opt.selected = true;
+          sel.appendChild(opt);
+        }
+        sel.addEventListener("change", function () {
+          var target = Number(sel.value);
+          if (target !== b) {
+            moveEntryTo(entry, target);
+            detachFromMoves(entry.id);
+          }
+          openActionsId = null;
+          saveState(); renderAll();
+        });
+        lab.appendChild(sel);
+        panel.appendChild(lab);
+        return panel;
+      }
+
+      function renderEntryEditor(entry) {
+        var ed = mk("div", "entry-editor");
         var input = document.createElement("input");
         input.type = "text";
         input.value = entry.text;
         input.setAttribute("aria-label", "Edit entry");
         ed.appendChild(input);
-
-        var row1 = document.createElement("div");
-        row1.className = "ed-row";
-        var lab = document.createElement("label");
-        lab.textContent = "Move to:";
-        var sel = document.createElement("select");
-        for (var b = 1; b <= 4; b++) {
-          var opt = document.createElement("option");
-          opt.value = String(b);
-          opt.textContent = "Box " + b;
-          if (b === boxNum) opt.selected = true;
-          sel.appendChild(opt);
-        }
-        row1.appendChild(lab); row1.appendChild(sel);
-        ed.appendChild(row1);
-
-        var row2 = document.createElement("div");
-        row2.className = "ed-row";
-        var saveBtn = document.createElement("button");
-        saveBtn.type = "button"; saveBtn.className = "btn small"; saveBtn.textContent = "Save";
-        var delBtn = document.createElement("button");
-        delBtn.type = "button"; delBtn.className = "btn danger small"; delBtn.textContent = "Remove";
-        var cancelBtn = document.createElement("button");
-        cancelBtn.type = "button"; cancelBtn.className = "btn soft small"; cancelBtn.textContent = "Cancel";
-        row2.appendChild(saveBtn); row2.appendChild(delBtn); row2.appendChild(cancelBtn);
-        ed.appendChild(row2);
+        var row = mk("div", "editor-row");
+        var saveBtn = mk("button", "btn-save", "Save");
+        saveBtn.type = "button";
+        var cancelBtn = mk("button", "btn-cancel", "Cancel");
+        cancelBtn.type = "button";
+        row.appendChild(saveBtn); row.appendChild(cancelBtn);
+        ed.appendChild(row);
 
         function doSave() {
           var newText = input.value.trim();
-          var target = Number(sel.value);
           if (newText) {
             entry.text = newText;
-            // Keep any unfinished move's wording in step with the entry.
             state.moves.forEach(function (m) {
               if (m.done) return;
               if (m.b2Id === entry.id) m.b2Text = newText;
               if (m.b3Id === entry.id) m.b3Text = newText;
             });
-            if (target !== boxNum) {
-              removeEntryEverywhere(entry.id);
-              state.boxes[String(target)].push(entry);
-              detachFromMoves(entry.id);
-            }
           }
           editingId = null;
           saveState(); renderAll();
         }
         saveBtn.addEventListener("click", doSave);
         input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") doSave(); });
-        delBtn.addEventListener("click", function () {
-          removeEntryEverywhere(entry.id);
-          detachFromMoves(entry.id);
-          editingId = null;
-          saveState(); renderAll();
-        });
         cancelBtn.addEventListener("click", function () { editingId = null; renderAll(); });
         setTimeout(function () { input.focus(); input.select(); }, 0);
         return ed;
       }
 
-      // Remove an entry from any unfinished move; drop the move if both sides are gone.
-      function detachFromMoves(entryId) {
-        state.moves = state.moves.filter(function (m) {
-          if (m.done) return true;
-          if (m.b2Id === entryId) { m.b2Id = null; m.b2Text = null; m.step2 = null; }
-          if (m.b3Id === entryId) { m.b3Id = null; m.b3Text = null; m.step3 = null; }
-          return !!(m.b2Id || m.b3Id);
+      function renderAddForm(b, meta) {
+        var frag = document.createDocumentFragment();
+        var form = mk("form", "add-form");
+        var input = document.createElement("input");
+        input.type = "text";
+        input.id = "addInput" + b;
+        input.placeholder = meta.placeholder;
+        input.setAttribute("aria-label", "Add to Box " + b);
+        var btn = mk("button", "add-btn " + meta.tone, "Add");
+        btn.type = "submit";
+        form.appendChild(input); form.appendChild(btn);
+        var err = mk("p", "add-error", "Write something first.");
+        err.hidden = true;
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var text = input.value.trim();
+          if (!text) { err.hidden = false; input.focus(); return; }
+          state.boxes[String(b)].push({ id: uid(), text: text, since: isoOf(new Date()) });
+          saveState(); renderAll();
+          var again = el("addInput" + b);
+          if (again) again.focus();
         });
+        input.addEventListener("input", function () { err.hidden = true; });
+        frag.appendChild(form);
+        frag.appendChild(err);
+        return frag;
       }
 
-      /* ---------------- Rendering: balance score ---------------- */
-      var BANDS = [
-        { max: -1, label: "In someday land", desc: "More is dragging than lifting right now. That's exactly what the moves below are for — one small move at a time." },
-        { max: 29, label: "Getting started", desc: "You've made a start. A move or two finished and this tips further your way." },
-        { max: 59, label: "Finding your balance", desc: "A good share of your days are in the good boxes now. Keep the rhythm going." },
-        { max: Infinity, label: "Living it", desc: "Most of your answers sit in the good boxes. Your days are well balanced — protect what's working." }
-      ];
-      function bandFor(score) {
-        for (var i = 0; i < BANDS.length; i++) if (score <= BANDS[i].max) return BANDS[i];
-        return BANDS[BANDS.length - 1];
-      }
-      function renderScore() {
-        var s = scoreOf(state);
-        var total = s.good + s.drag;
-        el("scoreBig").textContent = String(s.score);
-        var band = bandFor(s.score);
-        el("bandLabel").textContent = band.label;
-        el("bandDesc").textContent = band.desc;
-        if (total === 0) {
-          el("scoreSentence").textContent = "Add a few answers to the boxes above and your balance will show up here.";
-          el("countsLine").textContent = "0 good · 0 dragging";
-          el("goalLine").textContent = "";
-        } else {
-          el("scoreSentence").textContent =
-            s.good + " of your answers are in the good boxes, " + s.drag + (s.drag === 1 ? " is" : " are") + " dragging.";
-          el("countsLine").textContent = s.good + " good · " + s.drag + " dragging";
-          el("goalLine").textContent = "Finish one move and your score goes to " + (s.score + 20) + ".";
+      /* ---------------- Reflection ---------------- */
+      function renderReflection() {
+        var good = state.boxes["1"].length + state.boxes["4"].length;
+        var drag = state.boxes["2"].length + state.boxes["3"].length;
+        el("reflection").hidden = (good + drag) === 0;
+        if (good + drag === 0) return;
+        el("reflGoodBody").textContent =
+          "Boxes 1 and 4 — " + good + (good === 1 ? " thing" : " things") +
+          " going right. Keep doing what's in Box 1. Keep out what's in Box 4.";
+
+        var body = el("reflDragBody");
+        body.innerHTML = "";
+        var p1 = mk("p");
+        p1.appendChild(document.createTextNode(
+          "Boxes 2 and 3 — " + drag + (drag === 1 ? " thing" : " things") +
+          " in the way. One question for each of them: "));
+        p1.appendChild(mk("i", null, "how long has it been sitting there?"));
+        body.appendChild(p1);
+
+        if (drag > 0) {
+          var longest = null, longestBox = 0;
+          [2, 3].forEach(function (bx) {
+            state.boxes[String(bx)].forEach(function (e) {
+              if (!longest || (e.since || "") < (longest.since || "")) { longest = e; longestBox = bx; }
+            });
+          });
+          if (longest) {
+            body.appendChild(mk("p", null,
+              "Longest waiting: “" + longest.text + "” — in Box " + longestBox +
+              " since " + fmtDate(longest.since) + " (" + durationShort(longest.since) + ")."));
+          }
         }
-        var goodPct = total === 0 ? 0 : Math.round((s.good / total) * 100);
-        el("barGood").style.width = goodPct + "%";
-        el("barDrag").style.width = total === 0 ? "0%" : (100 - goodPct) + "%";
+        body.appendChild(mk("p", null,
+          "The fix is a swap: do a little less of one Box 3 thing, and use that time for one Box 2 thing. That's exactly what your plan below does — one swap at a time."));
       }
 
-      /* ---------------- Your plan ---------------- */
+      /* ---------------- Balance Score ---------------- */
+      function bandFor(score, total) {
+        if (total === 0) return { label: "Not scored yet", hint: "Add entries to the boxes and your score appears here." };
+        if (score < 0) return { label: "In someday land", hint: "More is dragging than working right now. The plan below starts with one small move — that's all it takes to begin." };
+        if (score <= 29) return { label: "Getting started", hint: "You're on the board — some of life is working, some is dragging. Each finished move tips it further your way." };
+        if (score <= 59) return { label: "Finding your balance", hint: "More of your life is working than dragging. Keep the swap going: a little less of the drag, a little more of the good." };
+        return { label: "Living it", hint: "Most of your life is where you want it. Protect the good boxes, keep the drag out." };
+      }
+      function meaningFor(good, drag) {
+        var total = good + drag;
+        if (total === 0) return "Nothing in the boxes yet — your score starts when you add your first answers.";
+        if (drag === 0) return "All " + total + " of your answers are in the good boxes — nothing is dragging. That's the whole point of the exercise.";
+        if (good === 0) return "All " + total + " of your answers are dragging right now. That's not a verdict — it's a map, and the plan below starts turning it around.";
+        if (good > drag) return good + " of your answers are in the good boxes, " + drag + " are dragging. More of your life is working than isn't.";
+        if (good === drag) return good + " of your answers are in the good boxes and " + drag + " are dragging — an even split. One finished move tips it your way.";
+        return good + " of your answers are in the good boxes, " + drag + " are dragging. The drag is ahead for now — that's exactly what the plan below is for.";
+      }
       function entriesInMoves() {
         var used = {};
         state.moves.forEach(function (m) {
@@ -865,6 +1134,68 @@
         });
         return used;
       }
+      function nextMoveGain() {
+        for (var i = 0; i < state.moves.length; i++) {
+          var m = state.moves[i];
+          if (!m.done) return (m.b2Id ? 20 : 0) + (m.b3Id ? 20 : 0);
+        }
+        var used = entriesInMoves();
+        var free2 = state.boxes["2"].some(function (e) { return !used[e.id]; });
+        var free3 = state.boxes["3"].some(function (e) { return !used[e.id]; });
+        if (free2 && free3) return 40;
+        if (free2 || free3) return 20;
+        return 0;
+      }
+      function renderScore() {
+        var s = scoreOf(state);
+        var total = s.good + s.drag;
+        var num = el("scoreNum");
+        num.textContent = fmtScore(s.score);
+        num.className = "score-num " + (s.score < 0 ? "neg" : "pos");
+        var band = bandFor(s.score, total);
+        el("bandLabel").textContent = band.label;
+        el("bandHint").textContent = band.hint;
+        el("meaning").textContent = meaningFor(s.good, s.drag);
+        el("barWrap").hidden = total === 0;
+        if (total > 0) {
+          el("countsLine").textContent = s.good + " good · " + s.drag + " dragging";
+          el("barGood").style.width = (s.good / total * 100) + "%";
+          el("barDrag").style.width = (s.drag / total * 100) + "%";
+        }
+        var strip = null;
+        if (total > 0) {
+          var gain = nextMoveGain();
+          if (gain > 0) {
+            var proj = s.score + gain;
+            strip = "Finish one move in your plan and your score goes to " + fmtScore(proj) + " — " + bandFor(proj, total).label + ".";
+          } else if (s.drag === 0) {
+            strip = "Nothing is dragging — keep it that way, and enjoy the good boxes.";
+          }
+        }
+        el("scoreStrip").hidden = !strip;
+        if (strip) el("scoreStrip").textContent = strip;
+      }
+
+      /* ---------------- Last month line ---------------- */
+      function renderLastMonth() {
+        var prev = null;
+        monthsWithData().forEach(function (ym) { if (ym < CURRENT_YM) prev = ym; });
+        var show = !!prev && viewYM === CURRENT_YM;
+        el("lastMonth").hidden = !show;
+        if (!show) return;
+        var ps = loadState(prev);
+        var sc = scoreOf(ps);
+        var fin = ps.moves.filter(function (m) { return m.done; }).length;
+        el("lastMonthText").textContent =
+          "Last month (" + monthLabel(prev) + "): balance score " + fmtScore(sc.score) + " · " +
+          fin + (fin === 1 ? " move" : " moves") + " finished.";
+        el("lastMonthBtn").onclick = function () { switchMonth(prev); };
+      }
+
+      /* ---------------- Your plan ---------------- */
+      var RHYTHMS = ["Twice this week", "Once this week", "Three times this week"];
+      function rhythmFor(idx) { return RHYTHMS[idx % 3]; }
+
       function makePlan() {
         var used = entriesInMoves();
         var free2 = state.boxes["2"].filter(function (e) { return !used[e.id]; });
@@ -886,6 +1217,8 @@
             step3: e3 ? easeStepFor(e3.text) : null,
             step2Custom: false,
             step3Custom: false,
+            check2: false,
+            check3: false,
             finishBy: finishBy,
             done: false
           });
@@ -895,262 +1228,350 @@
       }
 
       function renderPlan() {
-        var active = state.moves.filter(function (m) { return !m.done; });
-        var finished = state.moves.filter(function (m) { return m.done; });
-        var cards = el("moveCards");
-        cards.innerHTML = "";
-        if (active.length === 0 && finished.length === 0) {
-          var p = document.createElement("p");
-          p.className = "empty-note";
-          p.textContent = isReadOnly()
-            ? "No plan was made this month."
-            : "No moves yet. Fill in Box 2 or Box 3, then press “Make my plan”.";
-          cards.appendChild(p);
+        var ro = isReadOnly();
+        el("planHeading").textContent = ro ? "Your " + monthLabel(viewYM) + " plan" : "Your plan";
+
+        // Good news
+        var b1 = state.boxes["1"], b4 = state.boxes["4"];
+        el("goodNews").hidden = b1.length === 0 && b4.length === 0;
+        var gn = el("goodNewsBody");
+        gn.innerHTML = "";
+        if (b1.length > 0) {
+          gn.appendChild(mk("p", null,
+            "You're already doing " + quotedList(b1.map(function (e) { return e.text; })) +
+            " — that's Box 1, the good stuff. Whatever else changes, keep that safe."));
         }
-        active.slice(0, 3).forEach(function (m) { cards.appendChild(renderMoveCard(m)); });
+        if (b4.length > 0) {
+          gn.appendChild(mk("p", null,
+            "And you're keeping out " + quotedList(b4.map(function (e) { return e.text; })) +
+            " — that's Box 4. Keep it out."));
+        }
 
-        var rest = active.slice(3);
-        el("upNext").hidden = rest.length === 0;
-        var ul = el("upNextList");
-        ul.innerHTML = "";
-        rest.forEach(function (m) {
-          var li = document.createElement("li");
-          li.textContent = moveTitle(m);
-          ul.appendChild(li);
+        // Status + lists
+        var moves = state.moves;
+        var pending = [], finished = [];
+        moves.forEach(function (m, i) { (m.done ? finished : pending).push({ m: m, idx: i }); });
+        var status = el("planStatus");
+        status.hidden = moves.length === 0;
+        if (moves.length > 0) {
+          var doneCount = finished.length;
+          var word = moves.length === 1 ? "move" : "moves";
+          status.textContent = doneCount === moves.length
+            ? doneCount + " of " + moves.length + " " + word + " done — every one. That's the whole plan finished. Well done."
+            : doneCount + " of " + moves.length + " " + word + " done — start with the first one. The rest can wait.";
+        }
+
+        var list = el("moveList");
+        list.innerHTML = "";
+        pending.slice(0, 3).forEach(function (p) { list.appendChild(renderMoveCard(p.m, p.idx)); });
+
+        var rest = pending.slice(3);
+        el("waitingBlock").hidden = rest.length === 0;
+        var wr = el("waitingRows");
+        wr.innerHTML = "";
+        rest.forEach(function (p) {
+          var row = mk("div", "waiting-row");
+          row.appendChild(mk("span", "waiting-box"));
+          row.appendChild(mk("span", null, moveTitlePlain(p.m)));
+          wr.appendChild(row);
         });
 
-        el("finishedSection").hidden = finished.length === 0;
-        var ful = el("finishedList");
-        ful.innerHTML = "";
-        finished.forEach(function (m) {
-          var li = document.createElement("li");
-          var tick = document.createElement("span");
-          tick.className = "tick"; tick.textContent = "✓ ";
-          li.appendChild(tick);
-          li.appendChild(document.createTextNode(moveTitle(m)));
-          ful.appendChild(li);
-        });
+        el("finishedDetails").hidden = finished.length === 0;
+        el("finishedSummary").textContent = "Moves you've finished (" + finished.length + ")";
+        var fl = el("finishedList");
+        fl.innerHTML = "";
+        finished.forEach(function (p) { fl.appendChild(renderMoveCard(p.m, p.idx)); });
+
+        renderMakePlan(ro);
       }
 
-      function renderMoveCard(m) {
-        var card = document.createElement("div");
-        card.className = "move-card";
-        var title = document.createElement("p");
-        title.className = "move-title";
-        title.textContent = moveTitle(m);
-        card.appendChild(title);
-        var ro = isReadOnly();
-
-        function stepRow(labelText, value, onChange) {
-          var row = document.createElement("div");
-          row.className = "step-row";
-          var lab = document.createElement("label");
-          lab.textContent = labelText;
-          row.appendChild(lab);
-          if (ro) {
-            var t = document.createElement("div");
-            t.className = "step-text";
-            t.textContent = value || "";
-            row.appendChild(t);
-          } else {
-            var inp = document.createElement("input");
-            inp.type = "text";
-            inp.value = value || "";
-            inp.addEventListener("change", function () { onChange(inp.value); saveState(); });
-            row.appendChild(inp);
-          }
-          return row;
+      function renderMakePlan(ro) {
+        var wrap = el("makePlanWrap");
+        wrap.innerHTML = "";
+        if (ro) return;
+        var used = entriesInMoves();
+        var hasUnplanned =
+          state.boxes["2"].some(function (e) { return !used[e.id]; }) ||
+          state.boxes["3"].some(function (e) { return !used[e.id]; });
+        if (hasUnplanned) {
+          var box = mk("div", "make-plan");
+          var btn = mk("button", "make-plan-btn",
+            state.moves.length === 0 ? "Make my plan" : "Add the new ones to my plan");
+          btn.type = "button";
+          btn.addEventListener("click", function () {
+            makePlan();
+            saveState(); renderAll();
+          });
+          box.appendChild(btn);
+          box.appendChild(mk("p", "make-plan-help",
+            state.moves.length === 0
+              ? "One press. We pair things up for you — each Box 3 thing matched with a Box 2 thing, a first step for each, and a simple rhythm for the week. Nothing to fill in."
+              : "You've added to Boxes 2 or 3 since — this pairs up just the new answers and adds them to your plan."));
+          wrap.appendChild(box);
+        } else if (state.moves.length === 0) {
+          wrap.appendChild(mk("p", "nothing-to-plan",
+            "Nothing to plan yet. Put something in Box 2 (things you want to start) or Box 3 (things you want less of) above, and a button will show up here to turn them into a plan."));
         }
+      }
+
+      function renderMoveCard(m, idx) {
+        var ro = isReadOnly();
+        var card = mk("div", "move-card" + (m.done ? " done" : ""));
+        card.appendChild(mk("div", "move-eyebrow", "Move " + (idx + 1) + (m.done ? " · Done" : "")));
+
+        var title = mk("p", "move-title");
+        if (m.b3Text && m.b2Text) {
+          title.appendChild(document.createTextNode("Ease off “" + m.b3Text + "”"));
+          title.appendChild(mk("span", "sep", " — to make room for — "));
+          title.appendChild(document.createTextNode("“" + m.b2Text + "”"));
+        } else if (m.b2Text) {
+          title.textContent = "Start “" + m.b2Text + "”";
+        } else if (m.b3Text) {
+          title.textContent = "Ease off “" + m.b3Text + "”";
+        }
+        card.appendChild(title);
+
+        var steps = mk("div", "move-steps");
         if (m.b3Id) {
-          card.appendChild(stepRow("First step — ease off " + m.b3Text + ":", m.step3, function (v) {
-            m.step3 = v; m.step3Custom = true;
-          }));
+          var ps = mk("p");
+          ps.appendChild(mk("b", "lbl-ease", "Ease off: "));
+          ps.appendChild(document.createTextNode(m.step3 || ""));
+          steps.appendChild(ps);
         }
         if (m.b2Id) {
-          card.appendChild(stepRow("First step — start " + m.b2Text + ":", m.step2, function (v) {
-            m.step2 = v; m.step2Custom = true;
-          }));
+          var pt = mk("p");
+          pt.appendChild(mk("b", "lbl-start", "Make room: "));
+          pt.appendChild(document.createTextNode(m.step2 || ""));
+          steps.appendChild(pt);
         }
+        card.appendChild(steps);
 
-        var meta = document.createElement("div");
-        meta.className = "move-meta";
-        var rhythm = document.createElement("span");
-        rhythm.className = "rhythm";
-        rhythm.textContent = "Twice this week — pick any days that suit you";
-        meta.appendChild(rhythm);
-        if (ro) {
-          var fb = document.createElement("span");
-          fb.textContent = "Finish by " + prettyDate(m.finishBy);
-          meta.appendChild(fb);
-        } else {
-          var lab2 = document.createElement("label");
-          lab2.appendChild(document.createTextNode("Finish by"));
-          var dateInp = document.createElement("input");
-          dateInp.type = "date";
-          dateInp.value = m.finishBy || "";
-          dateInp.addEventListener("change", function () { m.finishBy = dateInp.value; saveState(); });
-          lab2.appendChild(dateInp);
-          meta.appendChild(lab2);
+        card.appendChild(mk("span", "rhythm",
+          "Your rhythm: " + rhythmFor(idx) + " — pick any days that suit you." +
+          (m.finishBy ? " Aim to finish by " + fmtDateFull(m.finishBy) + "." : "")));
+
+        if (m.done) {
+          card.appendChild(mk("p", "done-line",
+            "Done — and it counts. Your answers moved to the good boxes and your score went up."));
         }
-        card.appendChild(meta);
 
         if (!ro) {
-          var btn = document.createElement("button");
+          var btn = mk("button", "move-btn" + (m.done ? " undo" : ""),
+            m.done ? "✓ Done — tap to undo" : "I did this move");
           btn.type = "button";
-          btn.className = "btn big";
-          btn.textContent = "I did this move";
-          btn.addEventListener("click", function () { completeMove(m); });
+          btn.addEventListener("click", function () {
+            if (m.done) undoMove(m); else completeMove(m);
+          });
           card.appendChild(btn);
+
+          if (!m.done) card.appendChild(renderMoveEdit(m));
         }
         return card;
+      }
+
+      function renderMoveEdit(m) {
+        var det = mk("details", "move-edit");
+        if (openMoveEditId === m.id) det.open = true;
+        det.addEventListener("toggle", function () {
+          openMoveEditId = det.open ? m.id : (openMoveEditId === m.id ? null : openMoveEditId);
+        });
+        det.appendChild(mk("summary", null, "Want to change a step or a date?"));
+        [3, 2].forEach(function (side) {
+          var row = renderCheckRow(m, side);
+          if (row) det.appendChild(row);
+        });
+        return det;
+      }
+
+      function renderCheckRow(m, side) {
+        var entryId = side === 2 ? m.b2Id : m.b3Id;
+        if (!entryId) return null;
+        var text = side === 2 ? m.b2Text : m.b3Text;
+        var step = side === 2 ? m.step2 : m.step3;
+        var checked = side === 2 ? !!m.check2 : !!m.check3;
+        var key = m.id + ":" + side;
+        var todayIso = isoOf(new Date());
+        var overdue = !checked && m.finishBy && m.finishBy < todayIso;
+
+        var row = mk("div", "ec-row");
+        var main = mk("div", "ec-main");
+        var lab = mk("label", "ec-label");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = checked;
+        var txt = mk("span", "ec-text" + (checked ? " checked" : ""));
+        txt.appendChild(mk("b", side === 2 ? "lbl-start" : "lbl-ease", side === 2 ? "Start:" : "Ease off:"));
+        txt.appendChild(document.createTextNode(" " + (text || "")));
+        lab.appendChild(cb); lab.appendChild(txt);
+        main.appendChild(lab);
+
+        var sub = mk("p", "ec-sub");
+        sub.appendChild(document.createTextNode("First step: " + (step || "") + (m.finishBy ? " · by " + fmtDate(m.finishBy) : "")));
+        var od = mk("span", "overdue", " · overdue — pick a new date, or check it off");
+        od.hidden = !overdue;
+        sub.appendChild(od);
+
+        cb.addEventListener("change", function () {
+          if (side === 2) m.check2 = cb.checked; else m.check3 = cb.checked;
+          txt.className = "ec-text" + (cb.checked ? " checked" : "");
+          od.hidden = !(!cb.checked && m.finishBy && m.finishBy < isoOf(new Date()));
+          saveState();
+        });
+
+        var dots = mk("button", "dots-btn", "⋯");
+        dots.type = "button";
+        dots.setAttribute("aria-label", "Edit this part of the move");
+        main.appendChild(dots);
+        row.appendChild(main);
+        row.appendChild(sub);
+
+        var actions = mk("div", "ec-actions");
+        actions.hidden = openRowKey !== key;
+        var editBtn = mk("button", "mini-btn", "Edit");
+        editBtn.type = "button";
+        var delBtn = mk("button", "mini-btn del", "Delete");
+        delBtn.type = "button";
+        actions.appendChild(editBtn); actions.appendChild(delBtn);
+        row.appendChild(actions);
+        dots.addEventListener("click", function () {
+          openRowKey = openRowKey === key ? null : key;
+          actions.hidden = openRowKey !== key;
+        });
+        delBtn.addEventListener("click", function () {
+          openRowKey = null; editingRowKey = null;
+          detachFromMoves(entryId);
+          saveState(); renderAll();
+        });
+
+        if (editingRowKey === key) row.appendChild(renderCheckEditor(m, side, step));
+        editBtn.addEventListener("click", function () {
+          editingRowKey = key; openRowKey = null;
+          renderAll();
+        });
+        return row;
+      }
+
+      function renderCheckEditor(m, side, step) {
+        var ed = mk("div", "ec-editor");
+        ed.appendChild(mk("label", null, "Small first step"));
+        var stepInp = document.createElement("input");
+        stepInp.type = "text";
+        stepInp.value = step || "";
+        ed.appendChild(stepInp);
+        ed.appendChild(mk("label", null, "Do it by"));
+        var dateInp = document.createElement("input");
+        dateInp.type = "date";
+        dateInp.value = m.finishBy || "";
+        ed.appendChild(dateInp);
+        var row = mk("div", "editor-row");
+        var saveBtn = mk("button", "btn-save", "Save");
+        saveBtn.type = "button";
+        var cancelBtn = mk("button", "btn-cancel", "Cancel");
+        cancelBtn.type = "button";
+        row.appendChild(saveBtn); row.appendChild(cancelBtn);
+        ed.appendChild(row);
+        saveBtn.addEventListener("click", function () {
+          if (side === 2) { m.step2 = stepInp.value; m.step2Custom = true; }
+          else { m.step3 = stepInp.value; m.step3Custom = true; }
+          if (dateInp.value) m.finishBy = dateInp.value;
+          editingRowKey = null;
+          saveState(); renderAll();
+        });
+        cancelBtn.addEventListener("click", function () { editingRowKey = null; renderAll(); });
+        return ed;
       }
 
       function completeMove(m) {
         if (m.b2Id) {
           var e2 = findEntry(2, m.b2Id);
-          if (e2) { removeEntryEverywhere(e2.id); state.boxes["1"].push(e2); }
+          if (e2) moveEntryTo(e2, 1);
         }
         if (m.b3Id) {
           var e3 = findEntry(3, m.b3Id);
-          if (e3) { removeEntryEverywhere(e3.id); state.boxes["4"].push(e3); }
+          if (e3) moveEntryTo(e3, 4);
         }
         m.done = true;
         saveState(); renderAll();
       }
-
-      /* ---------------- Month bar ---------------- */
-      function renderMonthUI() {
-        var months = monthsWithData();
-        if (months.indexOf(CURRENT_YM) === -1) months.push(CURRENT_YM);
-        months.sort().reverse();
-        var sel = el("monthSelect");
-        sel.innerHTML = "";
-        months.forEach(function (ym) {
-          var opt = document.createElement("option");
-          opt.value = ym;
-          opt.textContent = monthLabel(ym);
-          if (ym === viewYM) opt.selected = true;
-          sel.appendChild(opt);
-        });
-
-        el("janLine").hidden = !(viewYM === CURRENT_YM && new Date().getMonth() === 0);
-
-        // Previous month with data (before the current month)
-        var prev = null;
-        monthsWithData().forEach(function (ym) { if (ym < CURRENT_YM) prev = ym; });
-        if (prev && viewYM === CURRENT_YM) {
-          var ps = loadState(prev);
-          var sc = scoreOf(ps);
-          var fin = ps.moves.filter(function (m) { return m.done; }).length;
-          var prevDate = new Date();
-          prevDate.setMonth(prevDate.getMonth() - 1);
-          var isLastMonth = prev === ymOf(prevDate);
-          el("lastMonthText").textContent =
-            (isLastMonth ? "Last month" : monthLabel(prev)) + ": balance score " + sc.score + " · " +
-            fin + (fin === 1 ? " move" : " moves") + " finished";
-          el("lastMonthBar").hidden = false;
-          el("lastMonthBtn").onclick = function () { switchMonth(prev); };
-        } else {
-          el("lastMonthBar").hidden = true;
+      function undoMove(m) {
+        if (m.b2Id) {
+          var e2 = findEntry(1, m.b2Id);
+          if (e2) moveEntryTo(e2, 2);
         }
-
-        var ro = isReadOnly();
-        el("readonlyBanner").hidden = !ro;
-        if (ro) el("readonlyText").textContent = "You're looking back at " + monthLabel(viewYM) + " — this month is saved as it was, so it can't be changed.";
-        el("addSection").hidden = ro;
-        el("planActions").style.display = ro ? "none" : "";
-        el("resetZone").style.display = ro ? "none" : "";
-        el("planNote").textContent = ro ? "" : el("planNote").textContent;
+        if (m.b3Id) {
+          var e3 = findEntry(4, m.b3Id);
+          if (e3) moveEntryTo(e3, 3);
+        }
+        m.done = false;
+        saveState(); renderAll();
       }
 
+      /* ---------------- Month switching ---------------- */
       function switchMonth(ym) {
         viewYM = ym;
         editingId = null;
+        openActionsId = null;
+        openRowKey = null;
+        editingRowKey = null;
+        openMoveEditId = null;
         state = loadState(ym);
-        el("resetConfirm").hidden = true;
-        el("resetBtn").hidden = false;
+        el("sfConfirm").hidden = true;
+        el("sfIdle").hidden = false;
         renderAll();
       }
 
       function renderAll() {
-        renderMonthUI();
+        renderPicker();
         renderSquare();
+        renderReflection();
         renderScore();
+        renderLastMonth();
         renderPlan();
       }
 
       /* ---------------- Wiring ---------------- */
-      document.querySelectorAll("[data-add]").forEach(function (btn) {
-        var boxNum = btn.getAttribute("data-add");
-        var input = el("add" + boxNum);
-        function add() {
-          var text = input.value.trim();
-          if (!text) { input.focus(); return; }
-          state.boxes[boxNum].push({ id: uid(), text: text });
-          input.value = "";
-          saveState(); renderAll();
-          input.focus();
-        }
-        btn.addEventListener("click", add);
-        input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") add(); });
-      });
-
-      el("makePlanBtn").addEventListener("click", function () {
-        var added = makePlan();
-        if (added === 0) {
-          var used = entriesInMoves();
-          var anyFree = state.boxes["2"].some(function (e) { return !used[e.id]; }) ||
-                        state.boxes["3"].some(function (e) { return !used[e.id]; });
-          el("planNote").textContent = anyFree
-            ? ""
-            : (state.boxes["2"].length + state.boxes["3"].length === 0
-                ? "Add something to Box 2 or Box 3 first — those are the boxes your moves come from."
-                : "Every entry in Box 2 and Box 3 already has a move. Finish one, or add something new.");
-        } else {
-          el("planNote").textContent = added === 1 ? "One new move added below." : added + " new moves added below.";
-        }
-        saveState(); renderAll();
-        if (added > 0) el("planNote").textContent = added === 1 ? "One new move added below." : added + " new moves added below.";
-      });
-
       el("monthSelect").addEventListener("change", function () { switchMonth(el("monthSelect").value); });
-      el("backToCurrentBtn").addEventListener("click", function () { switchMonth(CURRENT_YM); });
+      el("pdfBtn").addEventListener("click", savePdf);
 
-      var nameInput = el("nameInput");
-      try { nameInput.value = localStorage.getItem(LS_NAME) || ""; } catch (e) {}
-      nameInput.addEventListener("input", function () {
-        try { localStorage.setItem(LS_NAME, nameInput.value); } catch (e) {}
+      el("sfBtn").addEventListener("click", function () {
+        el("sfIdle").hidden = true;
+        el("sfConfirm").hidden = false;
       });
-
-      el("resetBtn").addEventListener("click", function () {
-        el("resetBtn").hidden = true;
-        el("resetConfirm").hidden = false;
+      el("sfNo").addEventListener("click", function () {
+        el("sfConfirm").hidden = true;
+        el("sfIdle").hidden = false;
       });
-      el("resetNo").addEventListener("click", function () {
-        el("resetConfirm").hidden = true;
-        el("resetBtn").hidden = false;
-      });
-      el("resetYes").addEventListener("click", function () {
+      el("sfYes").addEventListener("click", function () {
         try { localStorage.removeItem(LS_PREFIX + CURRENT_YM); } catch (e) {}
+        if (viewYM !== CURRENT_YM) switchMonth(CURRENT_YM);
         state = emptyState();
-        editingId = null;
-        el("resetConfirm").hidden = true;
-        el("resetBtn").hidden = false;
-        el("planNote").textContent = "";
+        editingId = null; openActionsId = null; openRowKey = null; editingRowKey = null; openMoveEditId = null;
+        el("sfConfirm").hidden = true;
+        el("sfIdle").hidden = false;
         renderAll();
       });
 
-      el("pdfBtn").addEventListener("click", savePdf);
-
       /* ---------------- PDF ---------------- */
+      var PDF_BANDS = [
+        { max: -1, label: "In someday land", desc: "More is dragging than lifting right now. That's exactly what the moves below are for — one small move at a time." },
+        { max: 29, label: "Getting started", desc: "You've made a start. A move or two finished and this tips further your way." },
+        { max: 59, label: "Finding your balance", desc: "A good share of your days are in the good boxes now. Keep the rhythm going." },
+        { max: Infinity, label: "Living it", desc: "Most of your answers sit in the good boxes. Your days are well balanced — protect what's working." }
+      ];
+      function pdfBandFor(score) {
+        for (var i = 0; i < PDF_BANDS.length; i++) if (score <= PDF_BANDS[i].max) return PDF_BANDS[i];
+        return PDF_BANDS[PDF_BANDS.length - 1];
+      }
       function savePdf() {
         if (!window.jspdf || !window.jspdf.jsPDF) {
-          el("planNote").textContent = "The PDF maker couldn't load just now — please check your connection and try again.";
+          var err = el("pdfError");
+          err.textContent = "The PDF maker couldn't load just now — please check your connection and try again.";
+          err.hidden = false;
           return;
         }
+        el("pdfError").hidden = true;
         var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
         var W = 210, H = 297, M = 14;
-        // Warm white page background
         doc.setFillColor(250, 246, 236);
         doc.rect(0, 0, W, H, "F");
 
@@ -1164,11 +1585,10 @@
         doc.text(monthLabel(viewYM) + " check-in", W / 2, M + 12, { align: "center" });
         doc.setTextColor(75, 65, 54);
 
-        /* The square */
         var sqTop = M + 18;
         var labelW = 15;
         var sqX = M + labelW;
-        var sqW = W - M - sqX;           // square width
+        var sqW = W - M - sqX;
         var colW = sqW / 2;
         var rowH = 44;
         var headH = 7;
@@ -1190,7 +1610,7 @@
             doc.roundedRect(x + 1, y + 1, colW - 2, rowH - 2, 3, 3, "F");
             doc.setFont("helvetica", "bold");
             doc.setFontSize(8.5);
-            doc.text("Box " + bNum + " — " + BOX_NAMES[bNum], x + 4, y + 6);
+            doc.text("Box " + bNum + " — " + PDF_BOX_NAMES[bNum], x + 4, y + 6);
             doc.setFont("helvetica", "normal");
             doc.setFontSize(9.5);
             var lines = [];
@@ -1205,7 +1625,6 @@
         }
         var y = gridY + rowH * 2 + 8;
 
-        /* What goes where */
         doc.setFont("helvetica", "bold");
         doc.setFontSize(12);
         doc.text("What goes where", M, y);
@@ -1225,9 +1644,8 @@
         });
         y += 3;
 
-        /* Balance Score */
         var s = scoreOf(state);
-        var band = bandFor(s.score);
+        var band = pdfBandFor(s.score);
         var total = s.good + s.drag;
         doc.setFont("helvetica", "bold");
         doc.setFontSize(12);
@@ -1254,7 +1672,6 @@
         doc.setFont("helvetica", "normal");
         y += 8;
 
-        /* Your plan */
         doc.setFont("helvetica", "bold");
         doc.setFontSize(12);
         doc.text("Your plan", M, y);
@@ -1266,19 +1683,19 @@
           y += 6;
           doc.setFont("helvetica", "normal");
         }
-        state.moves.forEach(function (m) {
-          if (y > H - 26) return; // keep to one page
+        state.moves.forEach(function (m, mi) {
+          if (y > H - 26) return;
           doc.setFont("helvetica", "bold");
           doc.setFontSize(10.5);
-          var titleLines = doc.splitTextToSize((m.done ? "✓ " : "") + moveTitle(m), W - 2 * M);
+          var titleLines = doc.splitTextToSize((m.done ? "✓ " : "") + pdfMoveTitle(m), W - 2 * M);
           doc.text(titleLines, M, y);
           y += titleLines.length * 4.8;
           doc.setFont("helvetica", "normal");
           doc.setFontSize(9.5);
-          if (m.b3Id && m.step3) { doc.text(doc.splitTextToSize("First step: " + m.step3, W - 2 * M - 4), M + 4, y); y += doc.splitTextToSize("First step: " + m.step3, W - 2 * M - 4).length * 4.4; }
-          if (m.b2Id && m.step2) { var sl = doc.splitTextToSize("First step: " + m.step2, W - 2 * M - 4); doc.text(sl, M + 4, y); y += sl.length * 4.4; }
+          if (m.b3Id && m.step3) { var s3 = doc.splitTextToSize("First step: " + m.step3, W - 2 * M - 4); doc.text(s3, M + 4, y); y += s3.length * 4.4; }
+          if (m.b2Id && m.step2) { var s2 = doc.splitTextToSize("First step: " + m.step2, W - 2 * M - 4); doc.text(s2, M + 4, y); y += s2.length * 4.4; }
           doc.setTextColor(138, 122, 100);
-          doc.text("Twice this week — pick any days that suit you" + (m.finishBy ? "  ·  Finish by " + prettyDate(m.finishBy) : ""), M + 4, y);
+          doc.text(rhythmFor(mi) + " — pick any days that suit you" + (m.finishBy ? "  ·  Finish by " + prettyDate(m.finishBy) : ""), M + 4, y);
           doc.setTextColor(75, 65, 54);
           y += 8;
         });
@@ -1287,7 +1704,7 @@
         doc.setTextColor(138, 122, 100);
         doc.text("Based on Sam Horn's Happiness Box from Someday Is Not a Day in the Week.", W / 2, H - 9, { align: "center" });
 
-        var rawName = (nameInput.value || "").trim().replace(/[\\/:*?"<>|]+/g, "").trim();
+        var rawName = (storedName || "").trim().replace(/[\\/:*?"<>|]+/g, "").trim();
         var who = rawName ? rawName : "My";
         doc.save(who + "-Foursquare-Happiness-Chart-" + isoOf(new Date()) + ".pdf");
       }
