@@ -289,6 +289,9 @@
       .pdf-error { color: var(--rust); font-size: 14px; margin: 8px 0 0; }
 
       /* ---------- Last month line ---------- */
+      .climb-line { margin-top: 12px; font-size: 14px; }
+      .climb-line.up { color: var(--sage); font-weight: 500; }
+      .climb-line.still { color: var(--dim); }
       .last-month { margin-top: 12px; font-size: 14px; color: var(--dim); }
       .look-back {
         background: none; border: none; text-decoration: underline; color: var(--dim);
@@ -466,6 +469,7 @@
         <div class="refl-card good">
           <h3>What's right with your life</h3>
           <p id="reflGoodBody"></p>
+          <p>You're already doing more right than you think. Protect that — it counts, and it's worth being thankful for.</p>
         </div>
         <div class="refl-card drag">
           <h3>Where somedays lurk</h3>
@@ -498,6 +502,8 @@
         <button type="button" class="pdf-btn" id="pdfBtn">Save PDF</button>
         <p class="pdf-error" id="pdfError" hidden></p>
       </div>
+
+      <p class="climb-line" id="climbLine" hidden></p>
 
       <p class="last-month" id="lastMonth" hidden><span id="lastMonthText"></span><button type="button" class="look-back" id="lastMonthBtn">Look back</button></p>
 
@@ -1111,20 +1117,20 @@
 
       /* ---------------- Balance Score ---------------- */
       function bandFor(score, total) {
-        if (total === 0) return { label: "Not scored yet", hint: "Add entries to the boxes and your score appears here." };
-        if (score < 0) return { label: "In someday land", hint: "More is dragging than working right now. The plan below starts with one small move — that's all it takes to begin." };
-        if (score <= 29) return { label: "Getting started", hint: "You're on the board — some of life is working, some is dragging. Each finished move tips it further your way." };
-        if (score <= 59) return { label: "Finding your balance", hint: "More of your life is working than dragging. Keep the swap going: a little less of the drag, a little more of the good." };
-        return { label: "Living it", hint: "Most of your life is where you want it. Protect the good boxes, keep the drag out." };
+        if (total === 0) return { label: "Not scored yet", hint: "Add entries to the boxes and your score appears here. No rush — start with one honest answer, that's plenty to begin. You've got this." };
+        if (score < 0) return { label: "In someday land", hint: "More is dragging than working right now — and you can turn this around. You've got this. One finished move is a real swing in your favour, and the plan below starts with one small move. That's all it takes to begin." };
+        if (score <= 29) return { label: "Getting started", hint: "You're on the board — and that's the hardest part done. Some of life is working, some is dragging, and each finished move tips it further your way. Keep going, you're closer than you think." };
+        if (score <= 59) return { label: "Finding your balance", hint: "Look at that — your balance is moving. More of your life is working than dragging, and what you're doing is working. Keep the swap going: a little less of the drag, a little more of the good." };
+        return { label: "Living it", hint: "Most of your life is where you want it — you have a lot to be thankful for in these boxes. Protect the good boxes, keep the drag out, and keep doing what's working." };
       }
       function meaningFor(good, drag) {
         var total = good + drag;
         if (total === 0) return "Nothing in the boxes yet — your score starts when you add your first answers.";
         if (drag === 0) return "All " + total + " of your answers are in the good boxes — nothing is dragging. That's the whole point of the exercise.";
-        if (good === 0) return "All " + total + " of your answers are dragging right now. That's not a verdict — it's a map, and the plan below starts turning it around.";
-        if (good > drag) return good + " of your answers are in the good boxes, " + drag + " are dragging. More of your life is working than isn't.";
-        if (good === drag) return good + " of your answers are in the good boxes and " + drag + " are dragging — an even split. One finished move tips it your way.";
-        return good + " of your answers are in the good boxes, " + drag + " are dragging. The drag is ahead for now — that's exactly what the plan below is for.";
+        if (good === 0) return "All " + total + " of your answers are dragging right now. That's not a verdict — it's a map, and maps are how you turn things around. You can do this: one small move in the plan below already starts the swing.";
+        if (good > drag) return good + " of your answers are in the good boxes, " + drag + " are dragging. More of your life is working than isn't — that's worth noticing. Keep going, it's working.";
+        if (good === drag) return good + " of your answers are in the good boxes and " + drag + " are dragging — an even split. You're right on the edge of tipping it your way. One finished move does it. You've got this.";
+        return good + " of your answers are in the good boxes, " + drag + " are dragging. The drag is ahead for now — but it's close, and close means turnable. One finished move is a +20 swing, and that's exactly what the plan below is for.";
       }
       function entriesInMoves() {
         var used = {};
@@ -1153,7 +1159,10 @@
         num.textContent = fmtScore(s.score);
         num.className = "score-num " + (s.score < 0 ? "neg" : "pos");
         var band = bandFor(s.score, total);
-        el("bandLabel").textContent = band.label;
+        var bandText = band.label;
+        if (total > 0 && s.score >= 60) bandText += " — protect Box 1, keep out Box 4";
+        if (total > 0 && s.score < 0) bandText += " — and one small move starts the turnaround";
+        el("bandLabel").textContent = bandText;
         el("bandHint").textContent = band.hint;
         el("meaning").textContent = meaningFor(s.good, s.drag);
         el("barWrap").hidden = total === 0;
@@ -1182,9 +1191,21 @@
         monthsWithData().forEach(function (ym) { if (ym < CURRENT_YM) prev = ym; });
         var show = !!prev && viewYM === CURRENT_YM;
         el("lastMonth").hidden = !show;
+        el("climbLine").hidden = true;
         if (!show) return;
         var ps = loadState(prev);
         var sc = scoreOf(ps);
+        var curScore = scoreOf(state).score;
+        var climb = el("climbLine");
+        if (curScore > sc.score) {
+          climb.textContent = "Look at that — your balance just moved up from last month. What you're doing is working. Keep it up.";
+          climb.className = "climb-line up";
+          climb.hidden = false;
+        } else if (sc.score < 0 && curScore < 0) {
+          climb.textContent = "Still in the negative — and still turnable. One finished move is a +20 swing. You've got this.";
+          climb.className = "climb-line still";
+          climb.hidden = false;
+        }
         var fin = ps.moves.filter(function (m) { return m.done; }).length;
         el("lastMonthText").textContent =
           "Last month (" + monthLabel(prev) + "): balance score " + fmtScore(sc.score) + " · " +
@@ -1193,6 +1214,15 @@
       }
 
       /* ---------------- Your plan ---------------- */
+      var MOVE_CHEERS = [
+        "You did it. That's one real change, not a someday. Keep going.",
+        "That's a real win — you did the thing, not just planned it. Well done, keep it up.",
+        "Look at you — one move finished, and your balance shifted with it. You're doing great on this.",
+        "Done, and it counts for real. You're building momentum now — keep going, you've got this."
+      ];
+      function cheerForMove(index) {
+        return MOVE_CHEERS[index % MOVE_CHEERS.length];
+      }
       var RHYTHMS = ["Twice this week", "Once this week", "Three times this week"];
       function rhythmFor(idx) { return RHYTHMS[idx % 3]; }
 
@@ -1239,12 +1269,16 @@
         if (b1.length > 0) {
           gn.appendChild(mk("p", null,
             "You're already doing " + quotedList(b1.map(function (e) { return e.text; })) +
-            " — that's Box 1, the good stuff. Whatever else changes, keep that safe."));
+            " — that's Box 1, the good stuff. You're doing great on this, so whatever else changes, keep that safe."));
         }
         if (b4.length > 0) {
           gn.appendChild(mk("p", null,
             "And you're keeping out " + quotedList(b4.map(function (e) { return e.text; })) +
             " — that's Box 4. Keep it out."));
+        }
+        if (b1.length > 0 || b4.length > 0) {
+          gn.appendChild(mk("p", null,
+            "You're already doing more right than you think. Protect that."));
         }
 
         // Status + lists
@@ -1257,8 +1291,10 @@
           var doneCount = finished.length;
           var word = moves.length === 1 ? "move" : "moves";
           status.textContent = doneCount === moves.length
-            ? doneCount + " of " + moves.length + " " + word + " done — every one. That's the whole plan finished. Well done."
-            : doneCount + " of " + moves.length + " " + word + " done — start with the first one. The rest can wait.";
+            ? doneCount + " of " + moves.length + " " + word + " done — every one. That's the whole plan finished. You did that — well done, really."
+            : doneCount > 0
+              ? doneCount + " of " + moves.length + " " + word + " done — you're making real progress. Look at that, it's working. Keep going."
+              : doneCount + " of " + moves.length + " " + word + " done — start with the first one. The rest can wait, and one small move is enough to start turning this around.";
         }
 
         var list = el("moveList");
@@ -1310,7 +1346,7 @@
           wrap.appendChild(box);
         } else if (state.moves.length === 0) {
           wrap.appendChild(mk("p", "nothing-to-plan",
-            "Nothing to plan yet. Put something in Box 2 (things you want to start) or Box 3 (things you want less of) above, and a button will show up here to turn them into a plan."));
+            "Nothing to plan yet — and that's a fine place to start. Put something in Box 2 (things you want to start) or Box 3 (things you want less of) above, and a button will show up here to turn them into a plan. Starting small counts: even one honest answer is a real first step, and you've got this."));
         }
       }
 
@@ -1352,7 +1388,7 @@
 
         if (m.done) {
           card.appendChild(mk("p", "done-line",
-            "Done — and it counts. Your answers moved to the good boxes and your score went up."));
+            cheerForMove(idx) + " Your answers moved to the good boxes and your score went up."));
         }
 
         if (!ro) {
